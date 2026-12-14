@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/raisetimeline
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  jwt:
+    secret: 7JmI5b6p5rW35YKz5a2X5Lyg5a6b5piv5a2m6ZaT5b+15LiN5Ly85Y+R6YCB7JmI5b6p5rW35YKz5a2X5Lyg5a6b
+    expiration: 86400000
+
+server:
+  port: 8080
