@@ -2,8 +2,10 @@
 backend/build/
 backend/.gradle/
 backend/out/
+backend/gradle/gradle/
 *.class
 *.jar
+!backend/gradle/wrapper/gradle-wrapper.jar
 *.war
 *.ear
 !**/src/main/**/build/
