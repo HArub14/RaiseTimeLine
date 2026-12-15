@@ -4,6 +4,7 @@ import com.raisetimeline.backend.auth.dto.AuthResponse;
 import com.raisetimeline.backend.auth.dto.LoginRequest;
 import com.raisetimeline.backend.auth.dto.RegisterRequest;
 import com.raisetimeline.backend.auth.jwt.JwtUtil;
+import com.raisetimeline.backend.auth.token.RefreshTokenService;
 import com.raisetimeline.backend.exception.EmailAlreadyExistsException;
 import com.raisetimeline.backend.exception.UsernameAlreadyExistsException;
 import com.raisetimeline.backend.user.User;
@@ -20,6 +21,7 @@ public class AuthService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthResponse register(RegisterRequest request) {
         if (userMapper.findByUsername(request.getUsername()).isPresent()) {
@@ -36,8 +38,9 @@ public class AuthService {
         user.setDisplayName(request.getDisplayName());
         userMapper.insert(user);
 
-        String token = jwtUtil.generateToken(user.getId(), user.getUsername());
-        return new AuthResponse(token, user.getId(), user.getUsername(), user.getDisplayName());
+        String accessToken = jwtUtil.generateToken(user.getId(), user.getUsername());
+        String refreshToken = refreshTokenService.create(user.getId());
+        return new AuthResponse(accessToken, refreshToken, user.getId(), user.getUsername(), user.getDisplayName());
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -48,7 +51,22 @@ public class AuthService {
             throw new BadCredentialsException("メールアドレスまたはパスワードが正しくありません");
         }
 
-        String token = jwtUtil.generateToken(user.getId(), user.getUsername());
-        return new AuthResponse(token, user.getId(), user.getUsername(), user.getDisplayName());
+        String accessToken = jwtUtil.generateToken(user.getId(), user.getUsername());
+        String refreshToken = refreshTokenService.create(user.getId());
+        return new AuthResponse(accessToken, refreshToken, user.getId(), user.getUsername(), user.getDisplayName());
+    }
+
+    public AuthResponse refresh(String refreshToken) {
+        var rt = refreshTokenService.validate(refreshToken);
+        User user = userMapper.findById(rt.getUserId())
+                .orElseThrow(() -> new BadCredentialsException("ユーザーが見つかりません"));
+
+        String newRefreshToken = refreshTokenService.rotate(refreshToken);
+        String newAccessToken = jwtUtil.generateToken(user.getId(), user.getUsername());
+        return new AuthResponse(newAccessToken, newRefreshToken, user.getId(), user.getUsername(), user.getDisplayName());
+    }
+
+    public void logout(String refreshToken) {
+        refreshTokenService.deleteByToken(refreshToken);
     }
 }
