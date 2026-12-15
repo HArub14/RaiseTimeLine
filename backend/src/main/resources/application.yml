@@ -14,8 +14,11 @@ mybatis:
 
 app:
   jwt:
-    secret: 7JmI5b6p5rW35YKz5a2X5Lyg5a6b5piv5a2m6ZaT5b+15LiN5Ly85Y+R6YCB7JmI5b6p5rW35YKz5a2X5Lyg5a6b
-    expiration: 86400000
+    secret: ${APP_JWT_SECRET:7JmI5b6p5rW35YKz5a2X5Lyg5a6b5piv5a2m6ZaT5b+15LiN5Ly85Y+R6YCB7JmI5b6p5rW35YKz5a2X5Lyg5a6b}
+    access-expiration: 900000
+    refresh-expiration: 2592000000
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5173}
 
 server:
   port: 8080

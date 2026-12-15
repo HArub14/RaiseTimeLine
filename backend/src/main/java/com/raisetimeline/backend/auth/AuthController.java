@@ -2,6 +2,7 @@ package com.raisetimeline.backend.auth;
 
 import com.raisetimeline.backend.auth.dto.AuthResponse;
 import com.raisetimeline.backend.auth.dto.LoginRequest;
+import com.raisetimeline.backend.auth.dto.RefreshRequest;
 import com.raisetimeline.backend.auth.dto.RegisterRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,5 +25,16 @@ public class AuthController {
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @PostMapping("/refresh")
+    public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
+        return authService.refresh(request.getRefreshToken());
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(@Valid @RequestBody RefreshRequest request) {
+        authService.logout(request.getRefreshToken());
     }
 }
