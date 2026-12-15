@@ -53,6 +53,8 @@ axiosInstance.interceptors.response.use(
 
     const refreshToken = localStorage.getItem('refresh_token')
     if (!refreshToken) {
+      processQueue(error, null)
+      isRefreshing = false
       forceLogout()
       return Promise.reject(error)
     }

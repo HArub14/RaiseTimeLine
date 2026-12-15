@@ -39,7 +39,12 @@ public class RefreshTokenService {
 
     @Transactional
     public String rotate(String oldToken) {
-        RefreshToken rt = validate(oldToken);
+        RefreshToken rt = refreshTokenMapper.findByTokenForUpdate(oldToken)
+                .orElseThrow(InvalidRefreshTokenException::new);
+        if (rt.getExpiresAt().isBefore(LocalDateTime.now())) {
+            refreshTokenMapper.deleteByToken(oldToken);
+            throw new InvalidRefreshTokenException();
+        }
         refreshTokenMapper.deleteByToken(oldToken);
         return create(rt.getUserId());
     }
