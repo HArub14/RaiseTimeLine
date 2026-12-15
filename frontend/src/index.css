@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #1d9bf0;
+  --primary-hover: #1a8cd8;
+  --bg: #ffffff;
+  --bg-secondary: #f7f9f9;
+  --border: #eff3f4;
+  --text-primary: #0f1419;
+  --text-secondary: #536471;
+  --danger: #f4212e;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.5;
+}
