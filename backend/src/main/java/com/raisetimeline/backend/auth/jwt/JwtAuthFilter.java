@@ -21,6 +21,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return request.getServletPath().startsWith("/api/auth/");
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain)
@@ -28,10 +33,17 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String token = extractToken(request);
 
-        if (StringUtils.hasText(token) && jwtUtil.isValid(token)) {
-            String userId = jwtUtil.getSubject(token);
-            var auth = new UsernamePasswordAuthenticationToken(userId, null, Collections.emptyList());
-            SecurityContextHolder.getContext().setAuthentication(auth);
+        if (StringUtils.hasText(token)) {
+            if (jwtUtil.isValid(token)) {
+                String userId = jwtUtil.getSubject(token);
+                var auth = new UsernamePasswordAuthenticationToken(userId, null, Collections.emptyList());
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            } else {
+                response.setContentType("application/problem+json;charset=UTF-8");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.getWriter().write("{\"status\":401,\"title\":\"Unauthorized\",\"detail\":\"トークンが無効または期限切れです\"}");
+                return;
+            }
         }
 
         filterChain.doFilter(request, response);

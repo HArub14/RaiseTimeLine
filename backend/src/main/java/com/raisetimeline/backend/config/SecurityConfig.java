@@ -45,6 +45,18 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .anyRequest().authenticated()
                 )
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setContentType("application/problem+json;charset=UTF-8");
+                            response.setStatus(401);
+                            response.getWriter().write("{\"status\":401,\"title\":\"Unauthorized\",\"detail\":\"認証が必要です\"}");
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setContentType("application/problem+json;charset=UTF-8");
+                            response.setStatus(403);
+                            response.getWriter().write("{\"status\":403,\"title\":\"Forbidden\",\"detail\":\"この操作を行う権限がありません\"}");
+                        })
+                )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
