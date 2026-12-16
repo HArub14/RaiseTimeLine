@@ -8,6 +8,8 @@ interface InfiniteScrollSentinelProps {
 
 export default function InfiniteScrollSentinel({ onIntersect, isFetching, hasNextPage }: InfiniteScrollSentinelProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const isFetchingRef = useRef(isFetching)
+  isFetchingRef.current = isFetching
 
   useEffect(() => {
     if (!hasNextPage) return
@@ -16,7 +18,7 @@ export default function InfiniteScrollSentinel({ onIntersect, isFetching, hasNex
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && !isFetching) {
+        if (entries[0].isIntersecting && !isFetchingRef.current) {
           onIntersect()
         }
       },
@@ -24,7 +26,7 @@ export default function InfiniteScrollSentinel({ onIntersect, isFetching, hasNex
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [onIntersect, isFetching, hasNextPage])
+  }, [onIntersect, hasNextPage])
 
   if (!hasNextPage) return null
 

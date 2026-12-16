@@ -11,7 +11,7 @@ interface AvatarProps {
 }
 
 export default function Avatar({ userId, displayName, profileImageUrl, size = 40 }: AvatarProps) {
-  const bg = AV_COLORS[(userId - 1) % AV_COLORS.length]
+  const bg = AV_COLORS[((userId - 1) % AV_COLORS.length + AV_COLORS.length) % AV_COLORS.length]
   const initial = (displayName || '?').charAt(0).toUpperCase()
   const fontSize = Math.max(10, Math.round(size * 0.38))
 

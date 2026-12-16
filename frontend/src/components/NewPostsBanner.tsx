@@ -11,7 +11,7 @@ export default function NewPostsBanner({ onRefresh }: NewPostsBannerProps) {
           to   { opacity: 1; transform: translateX(-50%) translateY(0); }
         }
       `}</style>
-      <div
+      <button
         onClick={onRefresh}
         style={{
           position: 'fixed',
@@ -33,13 +33,14 @@ export default function NewPostsBanner({ onRefresh }: NewPostsBannerProps) {
           whiteSpace: 'nowrap',
           animation: 'slideDown .22s ease-out',
           userSelect: 'none',
+          border: 'none',
         }}
         onMouseEnter={e => (e.currentTarget.style.background = 'var(--primary-hover, #1a8cd8)')}
         onMouseLeave={e => (e.currentTarget.style.background = 'var(--primary)')}
       >
         <span style={{ fontSize: 16 }}>↑</span>
         新しい投稿があります
-      </div>
+      </button>
     </>
   )
 }

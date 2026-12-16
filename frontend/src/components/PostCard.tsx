@@ -10,7 +10,7 @@ interface PostCardProps {
 }
 
 function fmtDate(iso: string): string {
-  const d = new Date(iso)
+  const d = new Date(iso.endsWith('Z') ? iso : iso + 'Z')
   const now = new Date()
   const diff = (now.getTime() - d.getTime()) / 1000
   if (diff < 60) return 'たった今'

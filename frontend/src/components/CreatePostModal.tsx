@@ -38,7 +38,7 @@ export default function CreatePostModal({ open, onClose }: CreatePostModalProps)
   if (!open || !user) return null
 
   const len = content.length
-  const disabled = len === 0 || len > MAX || createPost.isPending
+  const disabled = content.trim().length === 0 || len > MAX || createPost.isPending
 
   function handleSubmit() {
     if (disabled) return
