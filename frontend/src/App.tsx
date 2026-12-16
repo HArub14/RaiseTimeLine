@@ -3,6 +3,7 @@ import { AuthProvider, ProtectedRoute, GuestRoute, useAuth } from './contexts/Au
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import HomePage from './pages/HomePage'
+import AppLayout from './layouts/AppLayout'
 
 function RootRedirect() {
   const { user } = useAuth()
@@ -32,13 +33,15 @@ export default function App() {
             }
           />
           <Route
-            path="/home"
+            path="/"
             element={
               <ProtectedRoute>
-                <HomePage />
+                <AppLayout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route path="home" element={<HomePage />} />
+          </Route>
         </Routes>
       </BrowserRouter>
     </AuthProvider>
