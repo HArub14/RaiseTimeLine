@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.raisetimeline.backend.auth.token.RefreshTokenMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO refresh_tokens (user_id, token, expires_at)
+        VALUES (#{userId}, #{token}, #{expiresAt})
+    </insert>
+
+    <select id="findByToken" resultType="com.raisetimeline.backend.auth.token.RefreshToken">
+        SELECT * FROM refresh_tokens WHERE token = #{token}
+    </select>
+
+    <select id="findByTokenForUpdate" resultType="com.raisetimeline.backend.auth.token.RefreshToken">
+        SELECT * FROM refresh_tokens WHERE token = #{token} FOR UPDATE
+    </select>
+
+    <delete id="deleteByToken">
+        DELETE FROM refresh_tokens WHERE token = #{token}
+    </delete>
+
+    <delete id="deleteByUserId">
+        DELETE FROM refresh_tokens WHERE user_id = #{userId}
+    </delete>
+
+</mapper>
