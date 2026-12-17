@@ -3,6 +3,8 @@ import { AuthProvider, ProtectedRoute, GuestRoute, useAuth } from './contexts/Au
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import HomePage from './pages/HomePage'
+import ProfilePage from './pages/ProfilePage'
+import FollowListPage from './pages/FollowListPage'
 import AppLayout from './layouts/AppLayout'
 
 function RootRedirect() {
@@ -41,6 +43,8 @@ export default function App() {
             }
           >
             <Route path="home" element={<HomePage />} />
+            <Route path="profile/:username" element={<ProfilePage />} />
+            <Route path="profile/:username/follows" element={<FollowListPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

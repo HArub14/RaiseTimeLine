@@ -1,6 +1,7 @@
 package com.raisetimeline.backend.user;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.Optional;
 
@@ -14,4 +15,11 @@ public interface UserMapper {
     Optional<User> findByEmail(String email);
 
     Optional<User> findByUsername(String username);
+
+    Optional<UserProfileRow> findProfileByUsername(@Param("username") String username,
+                                                    @Param("currentUserId") Long currentUserId);
+
+    void updateProfile(@Param("id") Long id,
+                       @Param("displayName") String displayName,
+                       @Param("bio") String bio);
 }

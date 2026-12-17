@@ -23,6 +23,13 @@ public interface PostMapper {
                                         @Param("size") int size,
                                         @Param("offset") int offset);
 
+    List<PostRow> findByUserId(@Param("profileUserId") Long profileUserId,
+                               @Param("userId") Long userId,
+                               @Param("size") int size,
+                               @Param("offset") int offset);
+
+    int countByUserId(Long profileUserId);
+
     void update(@Param("id") Long id, @Param("content") String content);
 
     void delete(Long id);
