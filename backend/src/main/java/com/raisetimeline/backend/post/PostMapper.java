@@ -14,41 +14,61 @@ public interface PostMapper {
 
     @Select("""
             SELECT p.id, p.content, p.created_at, p.updated_at,
-                   u.id          AS author_id,
-                   u.username    AS author_username,
+                   u.id           AS author_id,
+                   u.username     AS author_username,
                    u.display_name AS author_display_name,
-                   u.profile_image_url AS author_profile_image_url
+                   u.profile_image_url AS author_profile_image_url,
+                   COUNT(DISTINCT c.id) AS comment_count,
+                   COUNT(DISTINCT l.id) AS like_count,
+                   EXISTS(SELECT 1 FROM likes WHERE post_id = p.id AND user_id = #{userId}) AS liked_by_me
             FROM posts p
             JOIN users u ON u.id = p.user_id
+            LEFT JOIN comments c ON c.post_id = p.id
+            LEFT JOIN likes    l ON l.post_id = p.id
             WHERE p.id = #{id}
+            GROUP BY p.id, u.id
             """)
-    Optional<PostRow> findById(Long id);
+    Optional<PostRow> findById(@Param("id") Long id, @Param("userId") Long userId);
 
     @Select("SELECT user_id FROM posts WHERE id = #{id}")
     Long findOwnerById(Long id);
 
     @Select("""
             SELECT p.id, p.content, p.created_at, p.updated_at,
-                   u.id          AS author_id,
-                   u.username    AS author_username,
+                   u.id           AS author_id,
+                   u.username     AS author_username,
                    u.display_name AS author_display_name,
-                   u.profile_image_url AS author_profile_image_url
+                   u.profile_image_url AS author_profile_image_url,
+                   COUNT(DISTINCT c.id) AS comment_count,
+                   COUNT(DISTINCT l.id) AS like_count,
+                   EXISTS(SELECT 1 FROM likes WHERE post_id = p.id AND user_id = #{userId}) AS liked_by_me
             FROM posts p
             JOIN users u ON u.id = p.user_id
+            LEFT JOIN comments c ON c.post_id = p.id
+            LEFT JOIN likes    l ON l.post_id = p.id
+            GROUP BY p.id, u.id
             ORDER BY p.created_at DESC
             LIMIT #{size} OFFSET #{offset}
             """)
-    List<PostRow> findAllTimeline(@Param("size") int size, @Param("offset") int offset);
+    List<PostRow> findAllTimeline(@Param("userId") Long userId,
+                                  @Param("size") int size,
+                                  @Param("offset") int offset);
 
     @Select("""
             SELECT p.id, p.content, p.created_at, p.updated_at,
-                   u.id          AS author_id,
-                   u.username    AS author_username,
+                   u.id           AS author_id,
+                   u.username     AS author_username,
                    u.display_name AS author_display_name,
-                   u.profile_image_url AS author_profile_image_url
+                   u.profile_image_url AS author_profile_image_url,
+                   COUNT(DISTINCT c.id) AS comment_count,
+                   COUNT(DISTINCT l.id) AS like_count,
+                   EXISTS(SELECT 1 FROM likes WHERE post_id = p.id AND user_id = #{userId}) AS liked_by_me
             FROM posts p
             JOIN users u ON u.id = p.user_id
+            LEFT JOIN comments c ON c.post_id = p.id
+            LEFT JOIN likes    l ON l.post_id = p.id
             WHERE p.user_id IN (SELECT following_id FROM follows WHERE follower_id = #{userId})
+            GROUP BY p.id, u.id
             ORDER BY p.created_at DESC
             LIMIT #{size} OFFSET #{offset}
             """)

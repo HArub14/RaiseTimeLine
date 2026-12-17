@@ -19,9 +19,10 @@ public class PostController {
 
     @GetMapping
     public PageResponse<PostResponse> getTimeline(
+            @AuthenticationPrincipal String userId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return postService.getTimeline(page, size);
+        return postService.getTimeline(Long.parseLong(userId), page, size);
     }
 
     @GetMapping("/following")
