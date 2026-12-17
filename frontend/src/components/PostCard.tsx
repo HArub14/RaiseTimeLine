@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import Avatar from './Avatar'
+import CommentSection from './CommentSection'
 import { useDeletePost } from '../hooks/usePosts'
+import { useLikePost } from '../hooks/useLikes'
 import type { Post } from '../types/post'
 
 interface PostCardProps {
@@ -21,8 +23,14 @@ function fmtDate(iso: string): string {
 
 export default function PostCard({ post, currentUserId, onEdit }: PostCardProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [showComments, setShowComments] = useState(false)
+  const [likedByMe, setLikedByMe] = useState(post.likedByMe)
+  const [likeCount, setLikeCount] = useState(post.likeCount)
+  const [commentCount, setCommentCount] = useState(post.commentCount)
   const menuRef = useRef<HTMLDivElement>(null)
+
   const deletePost = useDeletePost()
+  const likePost = useLikePost()
   const isOwn = post.authorId === currentUserId
 
   useEffect(() => {
@@ -41,83 +49,154 @@ export default function PostCard({ post, currentUserId, onEdit }: PostCardProps)
     deletePost.mutate(post.id)
   }
 
+  function handleLike() {
+    const next = !likedByMe
+    setLikedByMe(next)
+    setLikeCount(c => c + (next ? 1 : -1))
+    likePost.mutate(
+      { postId: post.id, liked: next },
+      {
+        onError: () => {
+          setLikedByMe(!next)
+          setLikeCount(c => c + (next ? -1 : 1))
+        },
+        onSuccess: (data) => {
+          setLikeCount(data.likeCount)
+          setLikedByMe(data.likedByMe)
+        },
+      }
+    )
+  }
+
+  function handleCommentCountChange(delta: number) {
+    setCommentCount(c => c + delta)
+  }
+
   return (
     <div style={{
-      display: 'flex',
-      gap: 10,
-      padding: '12px 16px',
       borderBottom: '1px solid var(--border)',
       transition: 'background .15s',
     }}
       onMouseEnter={e => (e.currentTarget.style.background = 'rgba(0,0,0,.015)')}
       onMouseLeave={e => (e.currentTarget.style.background = '')}
     >
-      <Avatar
-        userId={post.authorId}
-        displayName={post.authorDisplayName}
-        profileImageUrl={post.authorProfileImageUrl}
-        size={46}
-      />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 2, flexWrap: 'wrap' }}>
-          <span style={{ fontWeight: 700, fontSize: 15 }}>{post.authorDisplayName}</span>
-          <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>@{post.authorUsername}</span>
-          <span style={{ color: 'var(--text-secondary)' }}>·</span>
-          <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{fmtDate(post.createdAt)}</span>
-          {post.edited && (
-            <span style={{ fontSize: 11, color: 'var(--text-secondary)', background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 4 }}>
-              編集済み
-            </span>
-          )}
-          {isOwn && (
-            <div ref={menuRef} style={{ marginLeft: 'auto', position: 'relative' }}>
-              <button
-                onClick={e => { e.stopPropagation(); setMenuOpen(v => !v) }}
-                style={{
-                  width: 30, height: 30, borderRadius: '50%',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: 'var(--text-secondary)', fontSize: 15,
-                  transition: 'all .15s', cursor: 'pointer', border: 'none', background: 'none',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(29,155,240,.1)'; e.currentTarget.style.color = 'var(--primary)' }}
-                onMouseLeave={e => { e.currentTarget.style.background = ''; e.currentTarget.style.color = 'var(--text-secondary)' }}
-              >⋯</button>
-              {menuOpen && (
-                <div style={{
-                  position: 'absolute', right: 0, top: 34,
-                  background: '#fff', border: '1px solid var(--border)',
-                  borderRadius: 12, boxShadow: '0 4px 16px rgba(0,0,0,.12)',
-                  zIndex: 100, minWidth: 150, overflow: 'hidden',
-                }}>
-                  <button
-                    onClick={() => { setMenuOpen(false); onEdit(post) }}
-                    style={{ display: 'block', width: '100%', padding: '11px 16px', textAlign: 'left', fontSize: 14, transition: 'background .15s', cursor: 'pointer', border: 'none', background: 'none' }}
-                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-secondary)')}
-                    onMouseLeave={e => (e.currentTarget.style.background = '')}
-                  >✏️ 編集</button>
-                  <button
-                    onClick={handleDelete}
-                    style={{ display: 'block', width: '100%', padding: '11px 16px', textAlign: 'left', fontSize: 14, color: 'var(--danger)', transition: 'background .15s', cursor: 'pointer', border: 'none', background: 'none' }}
-                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-secondary)')}
-                    onMouseLeave={e => (e.currentTarget.style.background = '')}
-                  >🗑️ 削除</button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-        <div style={{ fontSize: 15, lineHeight: 1.6, marginBottom: 6, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-          {post.content}
-        </div>
-        <div style={{ display: 'flex', gap: 16, marginTop: 2 }}>
-          <button style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, color: 'var(--text-secondary)', borderRadius: 24, padding: '4px 8px', border: 'none', background: 'none', cursor: 'default' }}>
-            <span style={{ fontSize: 15 }}>💬</span> 0
-          </button>
-          <button style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, color: 'var(--text-secondary)', borderRadius: 24, padding: '4px 8px', border: 'none', background: 'none', cursor: 'default' }}>
-            <span style={{ fontSize: 15 }}>🤍</span> 0
-          </button>
+      <div style={{ display: 'flex', gap: 10, padding: '12px 16px' }}>
+        <Avatar
+          userId={post.authorId}
+          displayName={post.authorDisplayName}
+          profileImageUrl={post.authorProfileImageUrl}
+          size={46}
+        />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {/* Header row */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 2, flexWrap: 'wrap' }}>
+            <span style={{ fontWeight: 700, fontSize: 15 }}>{post.authorDisplayName}</span>
+            <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>@{post.authorUsername}</span>
+            <span style={{ color: 'var(--text-secondary)' }}>·</span>
+            <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{fmtDate(post.createdAt)}</span>
+            {post.edited && (
+              <span style={{ fontSize: 11, color: 'var(--text-secondary)', background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 4 }}>
+                編集済み
+              </span>
+            )}
+            {isOwn && (
+              <div ref={menuRef} style={{ marginLeft: 'auto', position: 'relative' }}>
+                <button
+                  onClick={e => { e.stopPropagation(); setMenuOpen(v => !v) }}
+                  style={{
+                    width: 30, height: 30, borderRadius: '50%',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: 'var(--text-secondary)', fontSize: 15,
+                    transition: 'all .15s', cursor: 'pointer', border: 'none', background: 'none',
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.background = 'rgba(29,155,240,.1)'; e.currentTarget.style.color = 'var(--primary)' }}
+                  onMouseLeave={e => { e.currentTarget.style.background = ''; e.currentTarget.style.color = 'var(--text-secondary)' }}
+                >⋯</button>
+                {menuOpen && (
+                  <div style={{
+                    position: 'absolute', right: 0, top: 34,
+                    background: '#fff', border: '1px solid var(--border)',
+                    borderRadius: 12, boxShadow: '0 4px 16px rgba(0,0,0,.12)',
+                    zIndex: 100, minWidth: 150, overflow: 'hidden',
+                  }}>
+                    <button
+                      onClick={() => { setMenuOpen(false); onEdit(post) }}
+                      style={{ display: 'block', width: '100%', padding: '11px 16px', textAlign: 'left', fontSize: 14, transition: 'background .15s', cursor: 'pointer', border: 'none', background: 'none' }}
+                      onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-secondary)')}
+                      onMouseLeave={e => (e.currentTarget.style.background = '')}
+                    >✏️ 編集</button>
+                    <button
+                      onClick={handleDelete}
+                      style={{ display: 'block', width: '100%', padding: '11px 16px', textAlign: 'left', fontSize: 14, color: 'var(--danger)', transition: 'background .15s', cursor: 'pointer', border: 'none', background: 'none' }}
+                      onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-secondary)')}
+                      onMouseLeave={e => (e.currentTarget.style.background = '')}
+                    >🗑️ 削除</button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Content */}
+          <div style={{ fontSize: 15, lineHeight: 1.6, marginBottom: 6, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+            {post.content}
+          </div>
+
+          {/* Action buttons */}
+          <div style={{ display: 'flex', gap: 4, marginTop: 2 }}>
+            {/* Comment button */}
+            <ActionButton
+              onClick={() => setShowComments(v => !v)}
+              active={showComments}
+              activeColor="var(--primary)"
+              label={`💬 ${commentCount > 0 ? commentCount : ''}`}
+            />
+            {/* Like button */}
+            <ActionButton
+              onClick={handleLike}
+              active={likedByMe}
+              activeColor="#e11d48"
+              label={`${likedByMe ? '❤️' : '🤍'} ${likeCount > 0 ? likeCount : ''}`}
+            />
+          </div>
         </div>
       </div>
+
+      {/* Comment section */}
+      {showComments && (
+        <CommentSection
+          postId={post.id}
+          currentUserId={currentUserId}
+          onCountChange={handleCommentCountChange}
+        />
+      )}
     </div>
+  )
+}
+
+interface ActionButtonProps {
+  onClick: () => void
+  active: boolean
+  activeColor: string
+  label: string
+}
+
+function ActionButton({ onClick, active, activeColor, label }: ActionButtonProps) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 5,
+        fontSize: 13, fontWeight: active ? 700 : 400,
+        color: active ? activeColor : 'var(--text-secondary)',
+        borderRadius: 24, padding: '4px 10px',
+        border: 'none', background: 'none', cursor: 'pointer',
+        transition: 'all .15s',
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = `${activeColor}18` }}
+      onMouseLeave={e => { e.currentTarget.style.background = '' }}
+    >
+      {label}
+    </button>
   )
 }
