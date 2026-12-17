@@ -23,14 +23,14 @@ public class PostService {
         post.setUserId(userId);
         post.setContent(request.content());
         postMapper.insert(post);
-        return postMapper.findById(post.getId())
+        return postMapper.findById(post.getId(), userId)
                 .map(this::toResponse)
                 .orElseThrow(PostNotFoundException::new);
     }
 
-    public PageResponse<PostResponse> getTimeline(int page, int size) {
+    public PageResponse<PostResponse> getTimeline(Long userId, int page, int size) {
         int offset = page * size;
-        List<PostRow> rows = postMapper.findAllTimeline(size + 1, offset);
+        List<PostRow> rows = postMapper.findAllTimeline(userId, size + 1, offset);
         boolean hasNext = rows.size() > size;
         List<PostResponse> content = rows.stream()
                 .limit(size)
@@ -53,7 +53,7 @@ public class PostService {
     public PostResponse updatePost(Long postId, Long userId, UpdatePostRequest request) {
         validateOwner(postId, userId);
         postMapper.update(postId, request.content());
-        return postMapper.findById(postId)
+        return postMapper.findById(postId, userId)
                 .map(this::toResponse)
                 .orElseThrow(PostNotFoundException::new);
     }
@@ -80,7 +80,10 @@ public class PostService {
                 row.getAuthorId(),
                 row.getAuthorUsername(),
                 row.getAuthorDisplayName(),
-                row.getAuthorProfileImageUrl()
+                row.getAuthorProfileImageUrl(),
+                row.getCommentCount(),
+                row.getLikeCount(),
+                row.isLikedByMe()
         );
     }
 }

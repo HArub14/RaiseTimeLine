@@ -11,5 +11,8 @@ public record PostResponse(
         Long authorId,
         String authorUsername,
         String authorDisplayName,
-        String authorProfileImageUrl
+        String authorProfileImageUrl,
+        long commentCount,
+        long likeCount,
+        boolean likedByMe
 ) {}

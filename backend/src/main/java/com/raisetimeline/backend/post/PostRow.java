@@ -14,4 +14,7 @@ public class PostRow {
     private String authorUsername;
     private String authorDisplayName;
     private String authorProfileImageUrl;
+    private long commentCount;
+    private long likeCount;
+    private boolean likedByMe;
 }
