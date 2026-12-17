@@ -8,6 +8,24 @@ export interface Post {
   authorUsername: string
   authorDisplayName: string
   authorProfileImageUrl: string | null
+  commentCount: number
+  likeCount: number
+  likedByMe: boolean
+}
+
+export interface Comment {
+  id: number
+  content: string
+  createdAt: string
+  authorId: number
+  authorUsername: string
+  authorDisplayName: string
+  authorProfileImageUrl: string | null
+}
+
+export interface LikeResponse {
+  likeCount: number
+  likedByMe: boolean
 }
 
 export interface PageResponse<T> {
