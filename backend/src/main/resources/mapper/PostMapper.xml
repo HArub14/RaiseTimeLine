@@ -81,6 +81,21 @@
         LIMIT #{size} OFFSET #{offset}
     </select>
 
+    <select id="findByUserId" resultMap="postRowMap">
+        SELECT
+            <include refid="postColumns"/>
+        FROM posts p
+            <include refid="postJoins"/>
+        WHERE p.user_id = #{profileUserId}
+        GROUP BY p.id, u.id
+        ORDER BY p.created_at DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM posts WHERE user_id = #{profileUserId}
+    </select>
+
     <update id="update">
         UPDATE posts
         SET content    = #{content},

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Avatar from './Avatar'
 import CommentSection from './CommentSection'
 import { useDeletePost } from '../hooks/usePosts'
@@ -29,6 +30,7 @@ export default function PostCard({ post, currentUserId, onEdit }: PostCardProps)
   const [commentCount, setCommentCount] = useState(post.commentCount)
   const menuRef = useRef<HTMLDivElement>(null)
 
+  const navigate = useNavigate()
   const deletePost = useDeletePost()
   const likePost = useLikePost()
   const isOwn = post.authorId === currentUserId
@@ -81,16 +83,23 @@ export default function PostCard({ post, currentUserId, onEdit }: PostCardProps)
       onMouseLeave={e => (e.currentTarget.style.background = '')}
     >
       <div style={{ display: 'flex', gap: 10, padding: '12px 16px' }}>
-        <Avatar
-          userId={post.authorId}
-          displayName={post.authorDisplayName}
-          profileImageUrl={post.authorProfileImageUrl}
-          size={46}
-        />
+        <div onClick={() => navigate(`/profile/${post.authorUsername}`)} style={{ cursor: 'pointer' }}>
+          <Avatar
+            userId={post.authorId}
+            displayName={post.authorDisplayName}
+            profileImageUrl={post.authorProfileImageUrl}
+            size={46}
+          />
+        </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           {/* Header row */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 2, flexWrap: 'wrap' }}>
-            <span style={{ fontWeight: 700, fontSize: 15 }}>{post.authorDisplayName}</span>
+            <span
+              onClick={() => navigate(`/profile/${post.authorUsername}`)}
+              style={{ fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
+              onMouseEnter={e => (e.currentTarget.style.textDecoration = 'underline')}
+              onMouseLeave={e => (e.currentTarget.style.textDecoration = '')}
+            >{post.authorDisplayName}</span>
             <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>@{post.authorUsername}</span>
             <span style={{ color: 'var(--text-secondary)' }}>·</span>
             <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{fmtDate(post.createdAt)}</span>

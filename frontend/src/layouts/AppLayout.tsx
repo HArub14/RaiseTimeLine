@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { apiAuth } from '../api/auth'
 import Avatar from '../components/Avatar'
@@ -82,16 +82,18 @@ export default function AppLayout() {
             </button>
           </nav>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', borderRadius: 24, margin: '4px 0 8px', cursor: 'pointer', transition: 'background .15s' }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-secondary)')}
-            onMouseLeave={e => (e.currentTarget.style.background = '')}
+          <Link
+            to={`/profile/${user.username}`}
+            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', borderRadius: 24, margin: '4px 0 8px', cursor: 'pointer', transition: 'background .15s', textDecoration: 'none', color: 'inherit' }}
+            onMouseEnter={(e: React.MouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.background = 'var(--bg-secondary)')}
+            onMouseLeave={(e: React.MouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.background = '')}
           >
             <Avatar userId={user.userId} displayName={user.displayName} size={40} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.displayName}</div>
               <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>@{user.username}</div>
             </div>
-          </div>
+          </Link>
         </aside>
 
         {/* Main content */}

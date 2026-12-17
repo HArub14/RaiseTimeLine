@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.raisetimeline.backend.follow.FollowMapper">
+
+    <resultMap id="followUserRowMap" type="com.raisetimeline.backend.follow.FollowUserRow">
+        <id     property="id"               column="id"/>
+        <result property="username"         column="username"/>
+        <result property="displayName"      column="display_name"/>
+        <result property="profileImageUrl"  column="profile_image_url"/>
+        <result property="following"        column="is_following"/>
+    </resultMap>
+
+    <insert id="insert">
+        INSERT INTO follows (follower_id, following_id)
+        VALUES (#{followerId}, #{followingId})
+        ON CONFLICT DO NOTHING
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM follows
+        WHERE follower_id = #{followerId} AND following_id = #{followingId}
+    </delete>
+
+    <select id="exists" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM follows
+            WHERE follower_id = #{followerId} AND following_id = #{followingId}
+        )
+    </select>
+
+    <select id="countFollowers" resultType="long">
+        SELECT COUNT(*) FROM follows WHERE following_id = #{userId}
+    </select>
+
+    <select id="findFollowing" resultMap="followUserRowMap">
+        SELECT
+            u.id,
+            u.username,
+            u.display_name,
+            u.profile_image_url,
+            EXISTS (
+                SELECT 1 FROM follows
+                WHERE follower_id = #{currentUserId} AND following_id = u.id
+            ) AS is_following
+        FROM follows f
+        JOIN users u ON u.id = f.following_id
+        WHERE f.follower_id = #{userId}
+        ORDER BY f.created_at DESC
+    </select>
+
+    <select id="findFollowers" resultMap="followUserRowMap">
+        SELECT
+            u.id,
+            u.username,
+            u.display_name,
+            u.profile_image_url,
+            EXISTS (
+                SELECT 1 FROM follows
+                WHERE follower_id = #{currentUserId} AND following_id = u.id
+            ) AS is_following
+        FROM follows f
+        JOIN users u ON u.id = f.follower_id
+        WHERE f.following_id = #{userId}
+        ORDER BY f.created_at DESC
+    </select>
+
+</mapper>
