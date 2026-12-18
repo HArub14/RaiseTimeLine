@@ -10,6 +10,7 @@ public class PostRow {
     private String content;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String imageUrl;
     private Long authorId;
     private String authorUsername;
     private String authorDisplayName;

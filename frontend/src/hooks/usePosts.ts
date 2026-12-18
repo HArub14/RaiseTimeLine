@@ -35,7 +35,8 @@ export function useLatestPostId() {
 export function useCreatePost(onSuccess?: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (content: string) => apiPosts.createPost(content),
+    mutationFn: ({ content, imageUrl }: { content: string; imageUrl?: string | null }) =>
+      apiPosts.createPost(content, imageUrl),
     onSuccess: () => {
       queryClient.resetQueries({ queryKey: ['timeline'] })
       onSuccess?.()

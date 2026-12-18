@@ -8,6 +8,7 @@ public record PostResponse(
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         boolean edited,
+        String imageUrl,
         Long authorId,
         String authorUsername,
         String authorDisplayName,

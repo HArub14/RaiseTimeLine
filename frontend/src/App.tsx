@@ -5,6 +5,7 @@ import RegisterPage from './pages/RegisterPage'
 import HomePage from './pages/HomePage'
 import ProfilePage from './pages/ProfilePage'
 import FollowListPage from './pages/FollowListPage'
+import SearchPage from './pages/SearchPage'
 import AppLayout from './layouts/AppLayout'
 
 function RootRedirect() {
@@ -43,6 +44,7 @@ export default function App() {
             }
           >
             <Route path="home" element={<HomePage />} />
+            <Route path="search" element={<SearchPage />} />
             <Route path="profile/:username" element={<ProfilePage />} />
             <Route path="profile/:username/follows" element={<FollowListPage />} />
           </Route>

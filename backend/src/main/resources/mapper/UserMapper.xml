@@ -63,4 +63,36 @@
         WHERE id = #{id}
     </update>
 
+    <update id="updateProfileImage">
+        UPDATE users
+        SET profile_image_url = #{profileImageUrl},
+            updated_at        = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <resultMap id="searchRowMap" type="com.raisetimeline.backend.user.UserSearchRow">
+        <id     property="id"               column="id"/>
+        <result property="username"         column="username"/>
+        <result property="displayName"      column="display_name"/>
+        <result property="profileImageUrl"  column="profile_image_url"/>
+        <result property="following"        column="is_following"/>
+    </resultMap>
+
+    <select id="search" resultMap="searchRowMap">
+        SELECT
+            u.id,
+            u.username,
+            u.display_name,
+            u.profile_image_url,
+            EXISTS (
+                SELECT 1 FROM follows
+                WHERE follower_id = #{currentUserId} AND following_id = u.id
+            ) AS is_following
+        FROM users u
+        WHERE u.username    ILIKE '%' || #{q} || '%'
+           OR u.display_name ILIKE '%' || #{q} || '%'
+        ORDER BY u.username
+        LIMIT 30
+    </select>
+
 </mapper>

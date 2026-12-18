@@ -22,6 +22,7 @@ public class PostService {
         Post post = new Post();
         post.setUserId(userId);
         post.setContent(request.content());
+        post.setImageUrl(request.imageUrl());
         postMapper.insert(post);
         return postMapper.findById(post.getId(), userId)
                 .map(this::toResponse)
@@ -77,6 +78,7 @@ public class PostService {
                 row.getCreatedAt(),
                 row.getUpdatedAt(),
                 edited,
+                row.getImageUrl(),
                 row.getAuthorId(),
                 row.getAuthorUsername(),
                 row.getAuthorDisplayName(),

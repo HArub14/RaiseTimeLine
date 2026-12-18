@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import Avatar from './Avatar'
 import { useCreatePost } from '../hooks/usePosts'
 import { useAuth } from '../contexts/AuthContext'
+import { getPresignedUrl, uploadToS3 } from '../api/upload'
 
 interface CreatePostModalProps {
   open: boolean
@@ -10,19 +11,29 @@ interface CreatePostModalProps {
 
 const MAX = 280
 const WARN = 240
+const ACCEPT = 'image/jpeg,image/png,image/gif,image/webp'
 
 export default function CreatePostModal({ open, onClose }: CreatePostModalProps) {
   const { user } = useAuth()
   const [content, setContent] = useState('')
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
   const taRef = useRef<HTMLTextAreaElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+
   const createPost = useCreatePost(() => {
     setContent('')
+    setImageFile(null)
+    setImagePreview(null)
     onClose()
   })
 
   useEffect(() => {
     if (open) {
       setContent('')
+      setImageFile(null)
+      setImagePreview(null)
       setTimeout(() => taRef.current?.focus(), 50)
     }
   }, [open])
@@ -38,11 +49,36 @@ export default function CreatePostModal({ open, onClose }: CreatePostModalProps)
   if (!open || !user) return null
 
   const len = content.length
-  const disabled = content.trim().length === 0 || len > MAX || createPost.isPending
+  const isWorking = uploading || createPost.isPending
+  const disabled = content.trim().length === 0 || len > MAX || isWorking
 
-  function handleSubmit() {
+  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setImageFile(file)
+    setImagePreview(URL.createObjectURL(file))
+  }
+
+  function removeImage() {
+    setImageFile(null)
+    setImagePreview(null)
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
+  async function handleSubmit() {
     if (disabled) return
-    createPost.mutate(content.trim())
+    let imageUrl: string | null = null
+    if (imageFile) {
+      setUploading(true)
+      try {
+        const { uploadUrl, imageUrl: url } = await getPresignedUrl(imageFile, 'posts')
+        await uploadToS3(uploadUrl, imageFile)
+        imageUrl = url
+      } finally {
+        setUploading(false)
+      }
+    }
+    createPost.mutate({ content: content.trim(), imageUrl })
   }
 
   const counterColor = len > MAX ? 'var(--danger)' : len > WARN ? '#f4a62a' : 'var(--text-secondary)'
@@ -67,22 +103,48 @@ export default function CreatePostModal({ open, onClose }: CreatePostModalProps)
 
         <div style={{ display: 'flex', gap: 10, padding: '12px 16px' }}>
           <Avatar userId={user.userId} displayName={user.displayName} size={46} />
-          <textarea
-            ref={taRef}
-            value={content}
-            onChange={e => setContent(e.target.value)}
-            placeholder="いまどうしてる？"
-            maxLength={MAX + 20}
-            style={{ flex: 1, border: 'none', outline: 'none', fontSize: 18, resize: 'none', minHeight: 90, color: 'var(--text-primary)', fontFamily: 'inherit' }}
-          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <textarea
+              ref={taRef}
+              value={content}
+              onChange={e => setContent(e.target.value)}
+              placeholder="いまどうしてる？"
+              maxLength={MAX + 20}
+              style={{ width: '100%', border: 'none', outline: 'none', fontSize: 18, resize: 'none', minHeight: 90, color: 'var(--text-primary)', fontFamily: 'inherit', boxSizing: 'border-box' }}
+            />
+
+            {/* Image preview */}
+            {imagePreview && (
+              <div style={{ position: 'relative', marginTop: 8, borderRadius: 12, overflow: 'hidden', maxHeight: 320 }}>
+                <img src={imagePreview} alt="preview" style={{ width: '100%', objectFit: 'cover', display: 'block', maxHeight: 320 }} />
+                <button
+                  onClick={removeImage}
+                  style={{
+                    position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: '50%',
+                    background: 'rgba(0,0,0,.6)', color: '#fff', border: 'none', cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
+                  }}
+                >✕</button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 16px', borderTop: '1px solid var(--border)' }}>
           <div style={{ display: 'flex', gap: 2 }}>
+            <input ref={fileRef} type="file" accept={ACCEPT} style={{ display: 'none' }} onChange={handleImageChange} />
             <button
-              title="画像を追加（後続対応予定）"
-              disabled
-              style={{ width: 34, height: 34, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, color: 'var(--primary)', border: 'none', background: 'none', cursor: 'not-allowed', opacity: 0.5 }}
+              onClick={() => fileRef.current?.click()}
+              disabled={!!imageFile}
+              title="画像を追加"
+              style={{
+                width: 34, height: 34, borderRadius: '50%', display: 'flex', alignItems: 'center',
+                justifyContent: 'center', fontSize: 17, color: 'var(--primary)', border: 'none',
+                background: 'none', cursor: imageFile ? 'not-allowed' : 'pointer', opacity: imageFile ? 0.5 : 1,
+                transition: 'background .15s',
+              }}
+              onMouseEnter={e => { if (!imageFile) e.currentTarget.style.background = 'rgba(29,155,240,.1)' }}
+              onMouseLeave={e => (e.currentTarget.style.background = '')}
             >🖼️</button>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -96,7 +158,7 @@ export default function CreatePostModal({ open, onClose }: CreatePostModalProps)
                 cursor: disabled ? 'not-allowed' : 'pointer', border: 'none', transition: 'background .2s',
               }}
             >
-              {createPost.isPending ? '投稿中...' : '投稿'}
+              {uploading ? 'アップロード中...' : createPost.isPending ? '投稿中...' : '投稿'}
             </button>
           </div>
         </div>

@@ -151,6 +151,18 @@ export default function PostCard({ post, currentUserId, onEdit }: PostCardProps)
             {post.content}
           </div>
 
+          {/* Image */}
+          {post.imageUrl && (
+            <div style={{ marginBottom: 8, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border)' }}>
+              <img
+                src={post.imageUrl}
+                alt="投稿画像"
+                style={{ width: '100%', maxHeight: 400, objectFit: 'cover', display: 'block', cursor: 'pointer' }}
+                onClick={() => window.open(post.imageUrl!, '_blank')}
+              />
+            </div>
+          )}
+
           {/* Action buttons */}
           <div style={{ display: 'flex', gap: 4, marginTop: 2 }}>
             {/* Comment button */}
