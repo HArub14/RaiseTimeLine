@@ -4,11 +4,14 @@ import com.raisetimeline.backend.common.PageResponse;
 import com.raisetimeline.backend.post.dto.PostResponse;
 import com.raisetimeline.backend.user.dto.UpdateProfileRequest;
 import com.raisetimeline.backend.user.dto.UserProfileResponse;
+import com.raisetimeline.backend.user.dto.UserSearchResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
@@ -38,5 +41,19 @@ public class UserController {
             @Valid @RequestBody UpdateProfileRequest request,
             @AuthenticationPrincipal String userId) {
         return ResponseEntity.ok(userService.updateProfile(Long.parseLong(userId), request));
+    }
+
+    @PutMapping("/me/avatar")
+    public ResponseEntity<UserProfileResponse> updateAvatar(
+            @RequestBody java.util.Map<String, String> body,
+            @AuthenticationPrincipal String userId) {
+        return ResponseEntity.ok(userService.updateProfileImage(Long.parseLong(userId), body.get("profileImageUrl")));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<UserSearchResponse>> search(
+            @RequestParam String q,
+            @AuthenticationPrincipal String userId) {
+        return ResponseEntity.ok(userService.search(q, Long.parseLong(userId)));
     }
 }

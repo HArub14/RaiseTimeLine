@@ -7,6 +7,7 @@
     <resultMap id="postRowMap" type="com.raisetimeline.backend.post.PostRow">
         <id     property="id"                   column="id"/>
         <result property="content"              column="content"/>
+        <result property="imageUrl"             column="image_url"/>
         <result property="createdAt"            column="created_at"/>
         <result property="updatedAt"            column="updated_at"/>
         <result property="authorId"             column="author_id"/>
@@ -21,6 +22,7 @@
     <sql id="postColumns">
         p.id,
         p.content,
+        p.image_url,
         p.created_at,
         p.updated_at,
         u.id            AS author_id,
@@ -41,8 +43,8 @@
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO posts (user_id, content)
-        VALUES (#{userId}, #{content})
+        INSERT INTO posts (user_id, content, image_url)
+        VALUES (#{userId}, #{content}, #{imageUrl})
     </insert>
 
     <select id="findById" resultMap="postRowMap">

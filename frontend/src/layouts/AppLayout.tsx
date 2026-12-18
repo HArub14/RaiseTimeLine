@@ -55,6 +55,15 @@ export default function AppLayout() {
             </button>
 
             <button
+              onClick={() => navigate('/search')}
+              style={navItemStyle}
+              onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-secondary)')}
+              onMouseLeave={e => (e.currentTarget.style.background = '')}
+            >
+              <span style={{ fontSize: 20, width: 24, textAlign: 'center' }}>🔍</span> 検索
+            </button>
+
+            <button
               onClick={() => setCreateOpen(true)}
               style={{
                 width: '100%', padding: 13, background: 'var(--primary)', color: '#fff',

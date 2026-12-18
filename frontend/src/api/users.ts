@@ -39,4 +39,14 @@ export const apiUsers = {
     const res = await axiosInstance.get<FollowUser[]>(`/users/${username}/followers`)
     return res.data
   },
+
+  async updateAvatar(profileImageUrl: string): Promise<UserProfile> {
+    const res = await axiosInstance.put<UserProfile>('/users/me/avatar', { profileImageUrl })
+    return res.data
+  },
+
+  async search(q: string): Promise<FollowUser[]> {
+    const res = await axiosInstance.get<FollowUser[]>('/users/search', { params: { q } })
+    return res.data
+  },
 }

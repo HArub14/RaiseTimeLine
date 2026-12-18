@@ -12,8 +12,8 @@ export const apiPosts = {
     return res.data
   },
 
-  async createPost(content: string): Promise<Post> {
-    const res = await axiosInstance.post<Post>('/posts', { content })
+  async createPost(content: string, imageUrl?: string | null): Promise<Post> {
+    const res = await axiosInstance.post<Post>('/posts', { content, imageUrl })
     return res.data
   },
 

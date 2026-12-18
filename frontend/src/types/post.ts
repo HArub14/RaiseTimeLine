@@ -4,6 +4,7 @@ export interface Post {
   createdAt: string
   updatedAt: string
   edited: boolean
+  imageUrl: string | null
   authorId: number
   authorUsername: string
   authorDisplayName: string

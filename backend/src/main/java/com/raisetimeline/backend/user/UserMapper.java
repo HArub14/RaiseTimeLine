@@ -22,4 +22,9 @@ public interface UserMapper {
     void updateProfile(@Param("id") Long id,
                        @Param("displayName") String displayName,
                        @Param("bio") String bio);
+
+    void updateProfileImage(@Param("id") Long id, @Param("profileImageUrl") String profileImageUrl);
+
+    java.util.List<UserSearchRow> search(@Param("q") String q,
+                                         @Param("currentUserId") Long currentUserId);
 }
