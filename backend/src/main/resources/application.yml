@@ -20,8 +20,6 @@ app:
     refresh-expiration: 2592000000
   cors:
     allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5173}
-
-app:
   s3:
     bucket: ${APP_S3_BUCKET:raisetimeline-media}
     region: ${APP_S3_REGION:ap-northeast-1}
