@@ -26,6 +26,7 @@ repositories {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:4.1.0'
@@ -41,8 +42,31 @@ dependencies {
     implementation 'software.amazon.awssdk:sts:2.29.52'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// ローカル起動（bootRun）のときだけ API ドキュメントを公開する
+tasks.named('bootRun') {
+    environment 'APP_API_DOCS_ENABLED', 'true'
 }
 
 tasks.named('test') {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags 'openapi'
+    }
+    // 対象が openapi タグのテストだけでも build を失敗させない
+    failOnNoDiscoveredTests = false
+}
+
+// docs/api/openapi.yaml を生成する（PostgreSQL の起動と 8080 番ポートの空きが必要）
+tasks.register('generateOpenApi', Test) {
+    group = 'documentation'
+    description = 'OpenAPI 仕様書を docs/api/openapi.yaml に出力する'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'openapi'
+    }
+    systemProperty 'openapi.output', file('../docs/api/openapi.yaml').absolutePath
+    outputs.upToDateWhen { false }
 }

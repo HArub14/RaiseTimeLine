@@ -25,5 +25,14 @@ app:
     region: ${APP_S3_REGION:ap-northeast-1}
     presign-expiry-minutes: 10
 
+springdoc:
+  api-docs:
+    enabled: ${APP_API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${APP_API_DOCS_ENABLED:false}
+  override-with-generic-response: false
+  default-produces-media-type: application/json
+  writer-with-order-by-keys: true
+
 server:
   port: 8080
