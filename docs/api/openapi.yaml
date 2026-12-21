@@ -1,0 +1,1256 @@
+openapi: 3.1.0
+info:
+  description: RaiseTimeLine の REST API 使用書。認証 API 以外は、ログインで取得したアクセストークン（有効期限 15 分）が必要です。
+  title: RaiseTimeLine API
+  version: v1
+servers:
+- description: ローカル開発環境
+  url: http://localhost:8080
+security:
+- bearerAuth: []
+tags:
+- description: ユーザー登録・ログイン・トークン管理（認証不要）
+  name: 認証
+- description: タイムラインと投稿の作成・編集・削除
+  name: 投稿
+- description: 投稿へのいいね
+  name: いいね
+- description: フォローの追加・解除と一覧
+  name: フォロー
+- description: 投稿へのコメント
+  name: コメント
+- description: 画像アップロード
+  name: アップロード
+- description: プロフィールとユーザー検索
+  name: ユーザー
+paths:
+  /api/auth/login:
+    post:
+      description: メールアドレスとパスワードで認証します。
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 入力値が不正（項目ごとの内容は errors に入る）
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: メールアドレスまたはパスワードが違う
+      security: []
+      summary: ログイン
+      tags:
+      - 認証
+  /api/auth/logout:
+    post:
+      description: リフレッシュトークンを無効にします。
+      operationId: logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 入力値が不正（項目ごとの内容は errors に入る）
+      security: []
+      summary: ログアウト
+      tags:
+      - 認証
+  /api/auth/refresh:
+    post:
+      description: リフレッシュトークンから新しいトークンの組を発行します。使用したリフレッシュトークンは無効になります。
+      operationId: refresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 入力値が不正（項目ごとの内容は errors に入る）
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: リフレッシュトークンが無効または期限切れ
+      security: []
+      summary: トークン更新
+      tags:
+      - 認証
+  /api/auth/register:
+    post:
+      description: 新規ユーザーを作成し、アクセストークンとリフレッシュトークンを返します。
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+          description: Created
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 入力値が不正（項目ごとの内容は errors に入る）
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: username または email が使用済み
+      security: []
+      summary: ユーザー登録
+      tags:
+      - 認証
+  /api/posts:
+    get:
+      description: 全ユーザーの投稿を返します。page は 0 始まり。続きがある場合は hasNext が true になります。
+      operationId: getTimeline
+      parameters:
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponsePostResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+      summary: 全体タイムライン取得
+      tags:
+      - 投稿
+    post:
+      description: 本文（280 字以内）と任意の画像 URL で投稿します。画像は先にアップロード用 URL を取得して S3 に送ります。
+      operationId: createPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePostRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostResponse"
+          description: Created
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 入力値が不正（項目ごとの内容は errors に入る）
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+      summary: 投稿作成
+      tags:
+      - 投稿
+  /api/posts/following:
+    get:
+      description: フォローしているユーザーの投稿を返します。page は 0 始まり。続きがある場合は hasNext が true になります。
+      operationId: getFollowingTimeline
+      parameters:
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponsePostResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+      summary: フォロー中タイムライン取得
+      tags:
+      - 投稿
+  /api/posts/{id}:
+    delete:
+      description: 自分の投稿を削除します。
+      operationId: deletePost
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 他人の投稿
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 投稿が存在しない
+      summary: 投稿削除
+      tags:
+      - 投稿
+    put:
+      description: 自分の投稿の本文を変更します。
+      operationId: updatePost
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePostRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostResponse"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 入力値が不正（項目ごとの内容は errors に入る）
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 他人の投稿
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 投稿が存在しない
+      summary: 投稿編集
+      tags:
+      - 投稿
+  /api/posts/{postId}/comments:
+    get:
+      description: 指定した投稿のコメントを返します。page は 0 始まり。続きがある場合は hasNext が true になります。
+      operationId: getComments
+      parameters:
+      - in: path
+        name: postId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseCommentResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 投稿が存在しない
+      summary: コメント一覧取得
+      tags:
+      - コメント
+    post:
+      description: 指定した投稿にコメントします（280 字以内）。
+      operationId: createComment
+      parameters:
+      - in: path
+        name: postId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommentRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommentResponse"
+          description: Created
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 入力値が不正（項目ごとの内容は errors に入る）
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 投稿が存在しない
+      summary: コメント投稿
+      tags:
+      - コメント
+  /api/posts/{postId}/comments/{commentId}:
+    delete:
+      description: 自分のコメントを削除します。
+      operationId: deleteComment
+      parameters:
+      - in: path
+        name: postId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: path
+        name: commentId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 他人のコメント
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: コメントが存在しない
+      summary: コメント削除
+      tags:
+      - コメント
+  /api/posts/{postId}/likes:
+    delete:
+      description: いいねしていなくても成功し、現在の件数を返します。
+      operationId: unlike
+      parameters:
+      - in: path
+        name: postId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LikeResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 投稿が存在しない
+      summary: いいねを取り消す
+      tags:
+      - いいね
+    post:
+      description: すでにいいね済みでも成功し、現在の件数を返します。
+      operationId: like
+      parameters:
+      - in: path
+        name: postId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LikeResponse"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 投稿が存在しない
+      summary: いいねする
+      tags:
+      - いいね
+  /api/upload/presign:
+    post:
+      description: 返された uploadUrl に画像を PUT し、投稿やプロフィールには imageUrl を指定します。
+      operationId: presign
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PresignRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresignResponse"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 入力値が不正（項目ごとの内容は errors に入る）
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+      summary: アップロード用 URL 取得
+      tags:
+      - アップロード
+  /api/users/me:
+    put:
+      description: 自分の表示名と自己紹介を変更します。
+      operationId: updateProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponse"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 入力値が不正（項目ごとの内容は errors に入る）
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+      summary: プロフィール更新
+      tags:
+      - ユーザー
+  /api/users/me/avatar:
+    put:
+      description: 自分のプロフィール画像の URL を変更します。画像は先にアップロード用 URL を取得して S3 に送ります。
+      operationId: updateAvatar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAvatarRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+      summary: プロフィール画像更新
+      tags:
+      - ユーザー
+  /api/users/search:
+    get:
+      description: username または表示名の部分一致で検索します。
+      operationId: search
+      parameters:
+      - in: query
+        name: q
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserSearchResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+      summary: ユーザー検索
+      tags:
+      - ユーザー
+  /api/users/{username}:
+    get:
+      description: ユーザーの基本情報と投稿数・フォロー数を返します。
+      operationId: getProfile
+      parameters:
+      - in: path
+        name: username
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ユーザーが存在しない
+      summary: プロフィール取得
+      tags:
+      - ユーザー
+  /api/users/{username}/follow:
+    delete:
+      description: 指定したユーザーのフォローを解除します。
+      operationId: unfollow
+      parameters:
+      - in: path
+        name: username
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ユーザーが存在しない
+      summary: フォロー解除
+      tags:
+      - フォロー
+    post:
+      description: 指定したユーザーをフォローします。
+      operationId: follow
+      parameters:
+      - in: path
+        name: username
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowResponse"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 自分自身はフォローできない
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ユーザーが存在しない
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: すでにフォローしている
+      summary: フォローする
+      tags:
+      - フォロー
+  /api/users/{username}/followers:
+    get:
+      description: 指定したユーザーのフォロワーを返します。
+      operationId: getFollowers
+      parameters:
+      - in: path
+        name: username
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowUserResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ユーザーが存在しない
+      summary: フォロワー一覧取得
+      tags:
+      - フォロー
+  /api/users/{username}/following:
+    get:
+      description: 指定したユーザーがフォローしているユーザーを返します。
+      operationId: getFollowing
+      parameters:
+      - in: path
+        name: username
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowUserResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ユーザーが存在しない
+      summary: フォロー中一覧取得
+      tags:
+      - フォロー
+  /api/users/{username}/posts:
+    get:
+      description: 指定したユーザーの投稿を返します。page は 0 始まり。続きがある場合は hasNext が true になります。
+      operationId: getUserPosts
+      parameters:
+      - in: path
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponsePostResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 未認証、またはトークンが無効・期限切れ
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ユーザーが存在しない
+      summary: ユーザーの投稿一覧取得
+      tags:
+      - ユーザー
+components:
+  schemas:
+    AuthResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: アクセストークン（JWT）
+        displayName:
+          type: string
+        refreshToken:
+          type: string
+          description: リフレッシュトークン
+        userId:
+          type: integer
+          format: int64
+          description: ユーザー ID
+          example: 1
+        username:
+          type: string
+    CommentResponse:
+      type: object
+      properties:
+        authorDisplayName:
+          type: string
+        authorId:
+          type: integer
+          format: int64
+        authorProfileImageUrl:
+          type: string
+        authorUsername:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: integer
+          format: int64
+          description: コメント ID
+          example: 1
+    CreateCommentRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          description: コメント本文
+          example: 応援しています
+          maxLength: 280
+          minLength: 0
+      required:
+      - content
+    CreatePostRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          description: 本文
+          example: 今日も勉強がんばります
+          maxLength: 280
+          minLength: 0
+        imageUrl:
+          type: string
+          description: 画像 URL（任意）
+          example: https://raisetimeline-media.s3.ap-northeast-1.amazonaws.com/posts/sample.png
+      required:
+      - content
+    ErrorResponse:
+      type: object
+      description: エラー応答（RFC 9457 Problem Details）
+      properties:
+        detail:
+          type: string
+          description: エラーの説明
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+          description: 入力エラー時のみ。項目名とメッセージ
+        instance:
+          type: string
+          description: エラーが起きたパス
+        status:
+          type: integer
+          format: int32
+          description: HTTP ステータスコード
+        title:
+          type: string
+          description: ステータスの名称
+    FollowResponse:
+      type: object
+      properties:
+        followerCount:
+          type: integer
+          format: int64
+          description: 対象ユーザーのフォロワー数
+          example: 10
+        isFollowing:
+          type: boolean
+          description: フォロー中かどうか
+    FollowUserResponse:
+      type: object
+      properties:
+        displayName:
+          type: string
+        id:
+          type: integer
+          format: int64
+        isFollowing:
+          type: boolean
+          description: 自分がフォロー中かどうか
+        profileImageUrl:
+          type: string
+        username:
+          type: string
+    LikeResponse:
+      type: object
+      properties:
+        likeCount:
+          type: integer
+          format: int64
+          description: いいね数
+          example: 3
+        likedByMe:
+          type: boolean
+          description: 自分がいいね済みかどうか
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          description: メールアドレス
+          example: taro@example.com
+          minLength: 1
+        password:
+          type: string
+          description: パスワード
+          example: password123
+          minLength: 1
+      required:
+      - email
+      - password
+    PageResponseCommentResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          description: 取得した要素
+          items:
+            $ref: "#/components/schemas/CommentResponse"
+        hasNext:
+          type: boolean
+          description: 次のページがあるか
+        page:
+          type: integer
+          format: int32
+          description: ページ番号（0 始まり）
+          example: 0
+        size:
+          type: integer
+          format: int32
+          description: 1 ページの件数
+          example: 20
+    PageResponsePostResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          description: 取得した要素
+          items:
+            $ref: "#/components/schemas/PostResponse"
+        hasNext:
+          type: boolean
+          description: 次のページがあるか
+        page:
+          type: integer
+          format: int32
+          description: ページ番号（0 始まり）
+          example: 0
+        size:
+          type: integer
+          format: int32
+          description: 1 ページの件数
+          example: 20
+    PostResponse:
+      type: object
+      properties:
+        authorDisplayName:
+          type: string
+        authorId:
+          type: integer
+          format: int64
+        authorProfileImageUrl:
+          type: string
+        authorUsername:
+          type: string
+        commentCount:
+          type: integer
+          format: int64
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        edited:
+          type: boolean
+          description: 編集済みかどうか
+        id:
+          type: integer
+          format: int64
+          description: 投稿 ID
+          example: 1
+        imageUrl:
+          type: string
+        likeCount:
+          type: integer
+          format: int64
+        likedByMe:
+          type: boolean
+          description: 自分がいいね済みかどうか
+        updatedAt:
+          type: string
+          format: date-time
+    PresignRequest:
+      type: object
+      properties:
+        contentType:
+          type: string
+          description: 画像の MIME タイプ
+          example: image/png
+          minLength: 1
+          pattern: image/(jpeg|png|gif|webp)
+        fileName:
+          type: string
+          description: 元のファイル名
+          example: photo.png
+          minLength: 1
+        folder:
+          type: string
+          description: 保存先（posts または avatars）
+          example: posts
+          minLength: 1
+          pattern: posts|avatars
+      required:
+      - contentType
+      - fileName
+      - folder
+    PresignResponse:
+      type: object
+      properties:
+        imageUrl:
+          type: string
+          description: アップロード後の画像 URL
+          example: https://raisetimeline-media.s3.ap-northeast-1.amazonaws.com/posts/sample.png
+        uploadUrl:
+          type: string
+          description: 画像を PUT する期限付き URL（10 分）
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          description: リフレッシュトークン
+          minLength: 1
+      required:
+      - refreshToken
+    RegisterRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+          description: 表示名
+          example: 太郎
+          maxLength: 100
+          minLength: 1
+        email:
+          type: string
+          format: email
+          description: メールアドレス
+          example: taro@example.com
+          maxLength: 255
+          minLength: 0
+        password:
+          type: string
+          description: パスワード
+          example: password123
+          maxLength: 128
+          minLength: 8
+        username:
+          type: string
+          description: ユーザー名（英数字とアンダースコア）
+          example: taro_123
+          maxLength: 50
+          minLength: 3
+          pattern: "^[a-zA-Z0-9_]+$"
+      required:
+      - displayName
+      - email
+      - password
+      - username
+    UpdateAvatarRequest:
+      type: object
+      properties:
+        profileImageUrl:
+          type: string
+          description: プロフィール画像の URL
+          example: https://raisetimeline-media.s3.ap-northeast-1.amazonaws.com/avatars/sample.png
+    UpdatePostRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          description: 本文
+          example: 本文を修正しました
+          maxLength: 280
+          minLength: 0
+      required:
+      - content
+    UpdateProfileRequest:
+      type: object
+      properties:
+        bio:
+          type: string
+          description: 自己紹介（任意）
+          example: 受験勉強中です
+          maxLength: 160
+          minLength: 0
+        displayName:
+          type: string
+          description: 表示名
+          example: 太郎
+          maxLength: 100
+          minLength: 0
+      required:
+      - displayName
+    UserProfileResponse:
+      type: object
+      properties:
+        bio:
+          type: string
+        displayName:
+          type: string
+        followerCount:
+          type: integer
+          format: int64
+        followingCount:
+          type: integer
+          format: int64
+        id:
+          type: integer
+          format: int64
+        isFollowing:
+          type: boolean
+          description: 自分がフォロー中かどうか
+        isMe:
+          type: boolean
+          description: 自分自身かどうか
+        postCount:
+          type: integer
+          format: int64
+        profileImageUrl:
+          type: string
+        username:
+          type: string
+    UserSearchResponse:
+      type: object
+      properties:
+        displayName:
+          type: string
+        id:
+          type: integer
+          format: int64
+        isFollowing:
+          type: boolean
+          description: 自分がフォロー中かどうか
+        profileImageUrl:
+          type: string
+        username:
+          type: string
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http

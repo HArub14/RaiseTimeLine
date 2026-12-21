@@ -184,6 +184,29 @@ npm run dev
 
 ---
 
+## API 仕様書
+
+コードから自動生成します（springdoc-openapi）。
+
+| 用途 | 場所 |
+|------|------|
+| ブラウザで閲覧・試し打ち | `./gradlew bootRun` で起動して http://localhost:8080/swagger-ui.html |
+| ファイルで参照 | [docs/api/openapi.yaml](docs/api/openapi.yaml) |
+
+認証が必要な API は、`POST /api/auth/login` で取得した `accessToken` を画面右上の「Authorize」に入力して試します。
+
+API を変更したら仕様書を再生成し、コードと一緒にコミットしてください。
+
+```bash
+docker compose up -d        # PostgreSQL が必要
+cd backend
+./gradlew generateOpenApi   # 8080 番ポートを使うため、bootRun 中なら先に停止する
+```
+
+API ドキュメントは `bootRun` のときだけ公開されます。jar で起動する場合は、環境変数 `APP_API_DOCS_ENABLED=true` を指定しない限り公開されません。
+
+---
+
 ## プロジェクト構成
 
 ```
@@ -251,6 +274,7 @@ RaiseTimeLine/
 
 | ドキュメント | 内容 |
 |------------|------|
+| [docs/api/openapi.yaml](docs/api/openapi.yaml) | API 使用書（OpenAPI 形式・自動生成） |
 | [docs/機能一覧.md](docs/機能一覧.md) | 全機能の一覧・優先度・機能定義書へのリンク |
 | [docs/機能定義書/](docs/機能定義書/) | 各機能の詳細仕様（F01〜F08）・API エンドポイント定義 |
 | [docs/画面設計.md](docs/画面設計.md) | 画面一覧（11 画面）・遷移図・各画面の表示要素・操作フロー |
