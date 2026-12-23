@@ -19,6 +19,7 @@ export default function CreatePostModal({ open, onClose }: CreatePostModalProps)
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState(false)
   const taRef = useRef<HTMLTextAreaElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -70,10 +71,15 @@ export default function CreatePostModal({ open, onClose }: CreatePostModalProps)
     let imageUrl: string | null = null
     if (imageFile) {
       setUploading(true)
+      setUploadError(false)
       try {
         const { uploadUrl, imageUrl: url } = await getPresignedUrl(imageFile, 'posts')
         await uploadToS3(uploadUrl, imageFile)
         imageUrl = url
+      } catch {
+        // 画像のアップロードに失敗したら投稿せず、入力内容を残してエラーを表示する
+        setUploadError(true)
+        return
       } finally {
         setUploading(false)
       }
@@ -112,6 +118,12 @@ export default function CreatePostModal({ open, onClose }: CreatePostModalProps)
               maxLength={MAX + 20}
               style={{ width: '100%', border: 'none', outline: 'none', fontSize: 18, resize: 'none', minHeight: 90, color: 'var(--text-primary)', fontFamily: 'inherit', boxSizing: 'border-box' }}
             />
+
+            {uploadError && (
+              <div role="alert" style={{ marginTop: 8, color: 'var(--danger)', fontSize: 14 }}>
+                画像のアップロードに失敗しました。もう一度お試しください
+              </div>
+            )}
 
             {/* Image preview */}
             {imagePreview && (
