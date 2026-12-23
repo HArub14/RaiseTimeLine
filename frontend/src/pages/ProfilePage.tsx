@@ -6,6 +6,7 @@ import Avatar from '../components/Avatar'
 import PostCard from '../components/PostCard'
 import FollowButton from '../components/FollowButton'
 import EditProfileModal from '../components/EditProfileModal'
+import EditPostModal from '../components/EditPostModal'
 import type { Post } from '../types/post'
 
 export default function ProfilePage() {
@@ -145,10 +146,7 @@ export default function ProfilePage() {
         <EditProfileModal profile={profile} onClose={() => setEditOpen(false)} />
       )}
 
-      {/* EditPostModal placeholder — reuse HomePage's pattern */}
-      {editingPost && (
-        <div style={{ display: 'none' }} />
-      )}
+      <EditPostModal post={editingPost} onClose={() => setEditingPost(null)} />
     </>
   )
 }

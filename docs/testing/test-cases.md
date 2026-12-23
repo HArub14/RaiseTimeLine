@@ -114,6 +114,6 @@
 | 3 | ~~パスの ID が数値でない場合に 400 ではなく 500 になる~~ **修正済み #32** | `PostControllerTest.updateNonNumericId` |
 | 4 | ~~必須クエリ `q` がないと 400 ではなく 500 になる~~ **修正済み #32** | `UserControllerTest.searchMissingQuery` |
 | 5 | ~~`CreatePostModal` の画像アップロード失敗、`AppLayout` のログアウト失敗が未処理の Promise 拒否になる~~ **修正済み #34** | `CreatePostModal.test.tsx`, `AppLayout.test.tsx` |
-| 6 | `ProfilePage` の投稿編集は非表示の `div` で、何も起こらない | — |
-| 7 | `HomePage` のタブで `border` と `borderBottom` を混在させ、React の警告が出る | — |
-| 8 | ログイン / 登録画面で、入力欄とラベルが関連付けられていない | — |
+| 6 | ~~`ProfilePage` の投稿編集は非表示の `div` で、何も起こらない~~ **修正済み #35** | `ProfilePage.test.tsx` |
+| 7 | ~~`HomePage` のタブで `border` と `borderBottom` を混在させ、React の警告が出る~~ **修正済み #35** | `HomePage.test.tsx` |
+| 8 | ~~ログイン / 登録画面で、入力欄とラベルが関連付けられていない~~ **修正済み #35** | `LoginPage.test.tsx`, `RegisterPage.test.tsx` |
