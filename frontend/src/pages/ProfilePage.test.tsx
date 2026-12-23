@@ -10,6 +10,7 @@ vi.mock('../api/posts')
 vi.mock('../api/upload')
 
 import { apiUsers } from '../api/users'
+import { apiPosts } from '../api/posts'
 import ProfilePage from './ProfilePage'
 
 function renderProfile(username = 'hanako') {
@@ -147,5 +148,43 @@ describe('ProfilePage: 遷移', () => {
     await user.click(await screen.findByRole('button', { name: /フォロワー/ }))
 
     expect(screen.getByTestId('location')).toHaveTextContent('/profile/hanako/follows?tab=followers')
+  })
+})
+
+describe('ProfilePage: 投稿の編集', () => {
+  it('自分の投稿のメニューから編集モーダルを開き、更新すると本文が保存される', async () => {
+    const user = userEvent.setup()
+    vi.mocked(apiUsers.getProfile).mockResolvedValue(makeProfile({ id: 1, username: 'taro', isMe: true }))
+    vi.mocked(apiUsers.getUserPosts).mockResolvedValue(page([makePost({ id: 9, authorId: 1, content: '元の本文' })]))
+    vi.mocked(apiPosts.updatePost).mockResolvedValue(makePost({ id: 9, content: '更新後' }))
+    renderProfile('taro')
+
+    await user.click(await screen.findByRole('button', { name: '⋯' }))
+    await user.click(screen.getByRole('button', { name: '✏️ 編集' }))
+
+    const textarea = screen.getByRole('textbox')
+    expect(textarea).toHaveValue('元の本文')
+    await user.clear(textarea)
+    await user.type(textarea, '更新後')
+    await user.click(screen.getByRole('button', { name: '更新' }))
+
+    await waitFor(() => expect(apiPosts.updatePost).toHaveBeenCalledWith(9, '更新後'))
+    await waitFor(() => expect(screen.queryByRole('button', { name: '更新' })).not.toBeInTheDocument())
+  })
+
+  it('更新後にユーザーの投稿一覧を取り直す', async () => {
+    const user = userEvent.setup()
+    vi.mocked(apiUsers.getProfile).mockResolvedValue(makeProfile({ id: 1, username: 'taro', isMe: true }))
+    vi.mocked(apiUsers.getUserPosts).mockResolvedValue(page([makePost({ id: 9, authorId: 1, content: '元の本文' })]))
+    vi.mocked(apiPosts.updatePost).mockResolvedValue(makePost({ id: 9 }))
+    renderProfile('taro')
+    await user.click(await screen.findByRole('button', { name: '⋯' }))
+    await user.click(screen.getByRole('button', { name: '✏️ 編集' }))
+    const callsBefore = vi.mocked(apiUsers.getUserPosts).mock.calls.length
+
+    await user.type(screen.getByRole('textbox'), '!')
+    await user.click(screen.getByRole('button', { name: '更新' }))
+
+    await waitFor(() => expect(vi.mocked(apiUsers.getUserPosts).mock.calls.length).toBeGreaterThan(callsBefore))
   })
 })

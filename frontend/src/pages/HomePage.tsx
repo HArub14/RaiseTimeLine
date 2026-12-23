@@ -137,8 +137,8 @@ function tabStyle(active: boolean): React.CSSProperties {
     flex: 1, padding: '15px 0', fontSize: 15,
     fontWeight: active ? 700 : 500,
     color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-    borderBottom: active ? '2px solid var(--primary)' : '2px solid transparent',
     transition: 'all .15s', textAlign: 'center',
-    border: 'none', background: 'none', cursor: 'pointer',
+    borderTop: 'none', borderLeft: 'none', borderRight: 'none', background: 'none', cursor: 'pointer',
+    borderBottom: active ? '2px solid var(--primary)' : '2px solid transparent',
   }
 }

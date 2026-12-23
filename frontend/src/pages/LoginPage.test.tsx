@@ -13,8 +13,8 @@ const authResponse = { accessToken: 'acc', refreshToken: 'ref', userId: 1, usern
 
 function renderPage() {
   const utils = renderWithProviders(<LoginPage />)
-  const email = utils.container.querySelector('input[type="email"]') as HTMLInputElement
-  const password = utils.container.querySelector('input[type="password"]') as HTMLInputElement
+  const email = screen.getByLabelText('メールアドレス') as HTMLInputElement
+  const password = screen.getByLabelText('パスワード') as HTMLInputElement
   return { ...utils, email, password }
 }
 
