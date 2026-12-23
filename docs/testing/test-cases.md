@@ -59,8 +59,8 @@
 |---|---|---|---|---|
 | 登録 | username 重複 × email 重複 | 両方重複 → username の 409（先に判定）／ username のみ → 409／ email のみ → 409／ なし → 成功 | `AuthServiceDecisionTableTest`, `AuthServiceTest` | ○ |
 | ログイン | email の有無 × パスワード一致 | 不明な email と誤パスワードで同じメッセージ（ユーザーの有無を推測させない）、トークン非発行 | `AuthServiceDecisionTableTest` | ○ |
-| 投稿の編集・削除 | 認証 × 存在 × 所有者 | 401 / 404 / 403 / 200 | `PostControllerTest`, `PostServiceTest` | ○ |
-| フォロー | 自分自身 × 相手の存在 × 既フォロー | 400 / 404 / 409 / 200 | `FollowControllerTest`, `FollowServiceTest` | ○ |
+| 投稿の編集・削除 | 認証 × 存在 × 所有者 | 401 / 404 / 403 / 200（PUT・DELETE とも 401 を確認） | `PostControllerTest`, `PostServiceTest` | ○ |
+| フォロー | 自分自身 × 相手の存在 × 既フォロー | 400 / 404 / 409 / 200。解除は未フォローでも例外にならない（冪等） | `FollowControllerTest`, `FollowServiceTest` | ○ |
 | いいね | 投稿の存在 × 既にいいね済み | 冪等（二重いいねしても 1 件） | `LikeServiceTest`, `ApplicationIntegrationTest` | ○ |
 | Authorization ヘッダー | 形式 × トークン状態 | 正しい Bearer のみ認証。形式不正は未認証のまま、改ざん・別鍵・期限切れは 401 | `AuthorizationHeaderTest` | ○ |
 
@@ -69,7 +69,8 @@
 | 対象 | 遷移 | テスト |
 |---|---|---|
 | リフレッシュトークン | 発行 → 使用（ローテーション）→ 旧トークン拒否 / 期限切れ / ログアウト後は拒否 | `RefreshTokenServiceTest`, `ApplicationIntegrationTest` |
-| フォロー | 未フォロー → フォロー → 解除、件数が連動 | `FollowMapperTest`, `ApplicationIntegrationTest` |
+| フォロー | 未フォロー → フォロー → 解除 → 再フォロー、件数が連動。相互フォローは独立 | `FollowLikeStateTransitionTest`, `FollowMapperTest`, `ApplicationIntegrationTest` |
+| いいね | 未 → いいね → 取り消し → 再いいね、複数ユーザーの分は独立 | `FollowLikeStateTransitionTest`, `LikeMapperTest` |
 | 投稿削除 | 投稿とコメント・いいねが CASCADE で消える | `PostMapperTest` |
 | フロント 401 | 401 → リフレッシュ → 再試行 → 失敗でログアウト、同時 401 は 1 回にまとめる | `axiosInstance.test.ts` |
 | フロント一覧 | 読み込み中 → 成功 / 空 / 次ページあり・なし | 各ページ・コンポーネントのテスト |
@@ -117,3 +118,39 @@
 | 6 | ~~`ProfilePage` の投稿編集は非表示の `div` で、何も起こらない~~ **修正済み #35** | `ProfilePage.test.tsx` |
 | 7 | ~~`HomePage` のタブで `border` と `borderBottom` を混在させ、React の警告が出る~~ **修正済み #35** | `HomePage.test.tsx` |
 | 8 | ~~ログイン / 登録画面で、入力欄とラベルが関連付けられていない~~ **修正済み #35** | `LoginPage.test.tsx`, `RegisterPage.test.tsx` |
+
+## ミューテーション確認（テストが本当に効くか）
+
+本番コードの条件を一時的に壊し、対応するテストが落ちることを確認した（確認後は元に戻した）。
+
+| 壊した箇所 | 結果 |
+|---|---|
+| username 下限 3→2 | 検出（テストが落ちた） |
+| username 上限 50→51 | 検出（テストが落ちた） |
+| username 形式を緩める | 検出（テストが落ちた） |
+| password 下限 8→7 | 検出（テストが落ちた） |
+| 投稿 上限 280→281 | 検出（テストが落ちた） |
+| コメント 上限 280→281 | 検出（テストが落ちた） |
+| bio 上限 160→161 | 検出（テストが落ちた） |
+| folder 正規表現を緩める | 検出（テストが落ちた） |
+| MIME に svg を許可 | 検出（テストが落ちた） |
+| edited 判定 >1 → >=1 | 検出（テストが落ちた） |
+| hasNext 判定 > → >= | 検出（テストが落ちた） |
+| offset 計算 page*size | 検出（テストが落ちた） |
+| 所有者チェックを外す | 検出（テストが落ちた） |
+| 登録: username 重複を見ない | 検出（テストが落ちた） |
+| ログイン: パスワード照合を外す | 検出（テストが落ちた） |
+| JWT: Bearer 判定を緩める | 検出（テストが落ちた） |
+| 検索: エスケープを外す(UserMapper.xml) | 検出（テストが落ちた） |
+| 投稿画面 MAX 280→281 | 検出（テストが落ちた） |
+| 編集画面 MAX 280→281 | 検出（テストが落ちた） |
+| 編集画面 trim を外す | 検出（テストが落ちた） |
+| コメント上限 280→281 | 検出（`CommentSection.test.tsx` のカウンタ表示のテストが落ちた） |
+| 投稿画面 trim を外す | 検出（テストが落ちた） |
+| プロフィール bio 上限 | 検出（テストが落ちた） |
+| アップロード失敗の握りつぶしを外す | 検出（テストが落ちた） |
+
+24 件中 24 件を検出した。
+
+- コメント欄の「残り文字数 < 0 で送信不可」の判定は、入力欄の `maxLength=280` が先に超過を防ぐため、画面からは到達できない（保険のコード）。残り文字数の表示は `CommentSection.test.tsx` が確認している。
+- フロントの「楽観的更新とロールバック」は実装自体がない（いいね・フォローは API 応答後に再取得する方式）ため、対象外。

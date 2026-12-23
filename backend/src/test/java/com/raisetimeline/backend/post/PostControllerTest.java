@@ -145,6 +145,14 @@ class PostControllerTest {
     }
 
     @Test
+    @DisplayName("PUT /api/posts/{id}: トークンなしは 401")
+    void updateUnauthorized() throws Exception {
+        mockMvc.perform(put("/api/posts/5").contentType(MediaType.APPLICATION_JSON).content("{\"content\":\"x\"}"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(postService);
+    }
+
+    @Test
     @DisplayName("PUT /api/posts/{id}: 更新後の投稿を返す")
     void update() throws Exception {
         when(postService.updatePost(eq(5L), eq(1L), any(UpdatePostRequest.class))).thenReturn(samplePost(5));

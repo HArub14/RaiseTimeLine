@@ -101,6 +101,17 @@ class FollowServiceTest {
     }
 
     @Test
+    @DisplayName("unfollow: フォローしていない相手でも例外にならず、isFollowing=false を返す（冪等）")
+    void unfollowWhenNotFollowing() {
+        userExists("hanako", 2L);
+        when(followMapper.countFollowers(2L)).thenReturn(0L);
+
+        FollowResponse res = followService.unfollow(1L, "hanako");
+
+        assertThat(res).isEqualTo(new FollowResponse(false, 0));
+    }
+
+    @Test
     @DisplayName("unfollow: 存在しないユーザーは UserNotFoundException")
     void unfollowUnknownUser() {
         when(userMapper.findByUsername("ghost")).thenReturn(Optional.empty());
