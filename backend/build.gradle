@@ -2,6 +2,7 @@ plugins {
     id 'org.springframework.boot' version '4.1.2'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'java'
+    id 'jacoco'
 }
 
 group = 'com.raisetimeline'
@@ -73,4 +74,16 @@ tasks.register('generateOpenApi', Test) {
     }
     systemProperty 'openapi.output', file('../docs/api/openapi.yaml').absolutePath
     outputs.upToDateWhen { false }
+}
+
+// カバレッジは「計測のみ」。閾値による build 失敗は設けない（未通過の分岐を探す材料にする）
+jacocoTestReport {
+    dependsOn test
+    reports {
+        html.required = true
+        xml.required = true
+    }
+}
+tasks.named('test') {
+    finalizedBy jacocoTestReport
 }
