@@ -59,10 +59,7 @@ describe('投稿編集の入力欄: 送信可否の境界', () => {
     return screen.getByRole('button', { name: '更新' })
   }
 
-  // 空白だけの扱いは下の it.skip（既知の不具合）で別に扱う
-  const normalCases = cases.filter((c) => !/空白のみ|改行のみ/.test(c.name))
-
-  it.each([...normalCases, over])('$name → 更新できる: $sendable', async ({ text, sendable }) => {
+  it.each([...cases, over])('$name → 更新できる: $sendable', async ({ text, sendable }) => {
     const button = await typeInto(text)
 
     if (sendable) expect(button).toBeEnabled()
@@ -73,18 +70,6 @@ describe('投稿編集の入力欄: 送信可否の境界', () => {
     expect(await typeInto('')).toBeDisabled()
   })
 
-  it.skip('【既知の不具合】空白・改行だけでは更新できない（現状は有効になり、サーバーが 400 で拒否する）', async () => {
-    // EditPostModal は content.length で判定しており、CreatePostModal のように trim() していない
-    for (const text of ['   ', '　　', '\n\n']) {
-      const { unmount } = renderWithProviders(<EditPostModal post={makePost({ id: 5, content: '元' })} onClose={vi.fn()} />)
-      const user = userEvent.setup()
-      await user.clear(screen.getByRole('textbox'))
-      await user.paste(text)
-
-      expect(screen.getByRole('button', { name: '更新' })).toBeDisabled()
-      unmount()
-    }
-  })
 })
 
 describe('コメント入力欄: 送信可否の境界', () => {

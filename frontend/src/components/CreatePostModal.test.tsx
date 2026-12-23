@@ -154,6 +154,55 @@ describe('CreatePostModal: 画像', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled())
   })
 
+  it('画像のアップロードに失敗したら、エラーを表示して投稿せず、入力内容と画像を残す', async () => {
+    const user = userEvent.setup()
+    vi.mocked(getPresignedUrl).mockRejectedValue(new Error('network'))
+    const { container, onClose } = renderModal()
+
+    await user.upload(fileInput(container), png)
+    await user.type(screen.getByPlaceholderText(PLACEHOLDER), '残る本文')
+    await user.click(submitButton())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('画像のアップロードに失敗しました')
+    expect(apiPosts.createPost).not.toHaveBeenCalled()
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByPlaceholderText(PLACEHOLDER)).toHaveValue('残る本文')
+    expect(screen.getByAltText('preview')).toBeInTheDocument()
+    expect(submitButton()).toBeEnabled()
+  })
+
+  it('S3 へのアップロードで失敗した場合も同様にエラーを表示する', async () => {
+    const user = userEvent.setup()
+    vi.mocked(getPresignedUrl).mockResolvedValue({ uploadUrl: 'https://s3/upload', imageUrl: 'https://s3/image.png' })
+    vi.mocked(uploadToS3).mockRejectedValue(new Error('403'))
+    const { container } = renderModal()
+
+    await user.upload(fileInput(container), png)
+    await user.type(screen.getByPlaceholderText(PLACEHOLDER), '本文')
+    await user.click(submitButton())
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(apiPosts.createPost).not.toHaveBeenCalled()
+  })
+
+  it('エラー表示後に再送信して成功すると、エラーは消える', async () => {
+    const user = userEvent.setup()
+    vi.mocked(getPresignedUrl)
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce({ uploadUrl: 'https://s3/upload', imageUrl: 'https://s3/image.png' })
+    vi.mocked(uploadToS3).mockResolvedValue(undefined)
+    vi.mocked(apiPosts.createPost).mockResolvedValue(makePost())
+    const { container } = renderModal()
+    await user.upload(fileInput(container), png)
+    await user.type(screen.getByPlaceholderText(PLACEHOLDER), '本文')
+
+    await user.click(submitButton())
+    await screen.findByRole('alert')
+    await user.click(submitButton())
+
+    await waitFor(() => expect(apiPosts.createPost).toHaveBeenCalledWith('本文', 'https://s3/image.png'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
 })
 
 describe('CreatePostModal: 閉じる操作', () => {
