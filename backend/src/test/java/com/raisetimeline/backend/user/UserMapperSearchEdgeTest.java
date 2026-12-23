@@ -2,7 +2,6 @@ package com.raisetimeline.backend.user;
 
 import com.raisetimeline.backend.support.Fixtures;
 import com.raisetimeline.backend.support.MapperTest;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,8 +39,6 @@ class UserMapperSearchEdgeTest {
     }
 
     @Test
-    @Disabled("既知の不具合: q の % と _ が LIKE のワイルドカードとして働き、'%' で全ユーザーが、'_' で任意 1 文字が一致する。"
-            + "エスケープする修正を入れたら有効化する")
     @DisplayName("% と _ はワイルドカードではなく通常の文字として検索される")
     void wildcardsAreLiteral() {
         User me = Fixtures.user(userMapper, "me");
@@ -49,6 +46,7 @@ class UserMapperSearchEdgeTest {
         Fixtures.user(userMapper, "snake_case");
 
         assertThat(userMapper.search("%", me.getId())).isEmpty();
+        assertThat(userMapper.search("\\", me.getId())).isEmpty();
         assertThat(userMapper.search("_", me.getId())).extracting(UserSearchRow::getUsername).containsExactly("snake_case");
     }
 }

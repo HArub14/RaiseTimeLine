@@ -89,8 +89,8 @@
                 WHERE follower_id = #{currentUserId} AND following_id = u.id
             ) AS is_following
         FROM users u
-        WHERE u.username    ILIKE '%' || #{q} || '%'
-           OR u.display_name ILIKE '%' || #{q} || '%'
+        WHERE u.username    ILIKE '%' || REPLACE(REPLACE(REPLACE(#{q}, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
+           OR u.display_name ILIKE '%' || REPLACE(REPLACE(REPLACE(#{q}, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
         ORDER BY u.username
         LIMIT 30
     </select>
