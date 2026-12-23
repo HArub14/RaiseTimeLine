@@ -54,6 +54,18 @@ class LikeMapperTest {
     }
 
     @Test
+    @DisplayName("同じ問い合わせを更新の前後で繰り返しても、最新の結果が返る（H2 のクエリキャッシュ対策の回帰テスト）")
+    void existsReflectsLatestState() {
+        assertThat(likeMapper.existsByPostIdAndUserId(post.getId(), hanako.getId())).isFalse();
+
+        likeMapper.insert(post.getId(), hanako.getId());
+        assertThat(likeMapper.existsByPostIdAndUserId(post.getId(), hanako.getId())).isTrue();
+
+        likeMapper.delete(post.getId(), hanako.getId());
+        assertThat(likeMapper.existsByPostIdAndUserId(post.getId(), hanako.getId())).isFalse();
+    }
+
+    @Test
     @DisplayName("異なるユーザーのいいねは別々に数えられる")
     void multipleUsers() {
         likeMapper.insert(post.getId(), hanako.getId());

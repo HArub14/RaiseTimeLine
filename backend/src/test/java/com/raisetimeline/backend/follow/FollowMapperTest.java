@@ -47,6 +47,18 @@ class FollowMapperTest {
     }
 
     @Test
+    @DisplayName("同じ問い合わせを更新の前後で繰り返しても、最新の結果が返る（H2 のクエリキャッシュ対策の回帰テスト）")
+    void existsReflectsLatestState() {
+        assertThat(followMapper.exists(taro.getId(), hanako.getId())).isFalse();
+
+        followMapper.insert(taro.getId(), hanako.getId());
+        assertThat(followMapper.exists(taro.getId(), hanako.getId())).isTrue();
+
+        followMapper.delete(taro.getId(), hanako.getId());
+        assertThat(followMapper.exists(taro.getId(), hanako.getId())).isFalse();
+    }
+
+    @Test
     @DisplayName("重複 insert は無視され、フォロワー数は 1 のまま（ON CONFLICT DO NOTHING）")
     void insertIsIdempotent() {
         followMapper.insert(taro.getId(), hanako.getId());
