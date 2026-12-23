@@ -51,6 +51,8 @@ class GlobalExceptionHandlerTest {
                 new Case("Forbidden → 403", h -> h.handleForbidden(new ForbiddenException()), HttpStatus.FORBIDDEN),
                 new Case("DataIntegrityViolation → 409", h -> h.handleDataIntegrity(new DataIntegrityViolationException("x")), HttpStatus.CONFLICT),
                 new Case("HttpMessageNotReadable → 400", h -> h.handleMessageNotReadable(new HttpMessageNotReadableException("x", (org.springframework.http.HttpInputMessage) null)), HttpStatus.BAD_REQUEST),
+                new Case("MethodArgumentTypeMismatch → 400", h -> h.handleTypeMismatch(new org.springframework.web.method.annotation.MethodArgumentTypeMismatchException("abc", Long.class, "id", null, null)), HttpStatus.BAD_REQUEST),
+                new Case("MissingServletRequestParameter → 400", h -> h.handleMissingParameter(new org.springframework.web.bind.MissingServletRequestParameterException("q", "String")), HttpStatus.BAD_REQUEST),
                 new Case("NoResourceFound → 404", h -> h.handleNoResourceFound(new NoResourceFoundException(HttpMethod.GET, "/nothing", "nothing")), HttpStatus.NOT_FOUND),
                 new Case("想定外の Exception → 500", h -> h.handleUnexpected(new RuntimeException("boom")), HttpStatus.INTERNAL_SERVER_ERROR)
         ).map(Arguments::of);

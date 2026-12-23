@@ -111,8 +111,8 @@
 |---|---|---|
 | 1 | `EditPostModal` が空白・改行だけの本文で「更新」を押せる（`CreatePostModal` は `trim()` している）。サーバーが 400 で拒否するが、画面にエラーは出ない | `textInputBoundary.test.tsx` |
 | 2 | ~~検索語の `%` と `_` が LIKE のワイルドカードとして働く~~ **修正済み #33** | `UserMapperSearchEdgeTest.wildcardsAreLiteral` |
-| 3 | パスの ID が数値でない場合に 400 ではなく 500 になる | `PostControllerTest.updateNonNumericId` |
-| 4 | 必須クエリ `q` がないと 400 ではなく 500 になる | `UserControllerTest.searchMissingQuery` |
+| 3 | ~~パスの ID が数値でない場合に 400 ではなく 500 になる~~ **修正済み #32** | `PostControllerTest.updateNonNumericId` |
+| 4 | ~~必須クエリ `q` がないと 400 ではなく 500 になる~~ **修正済み #32** | `UserControllerTest.searchMissingQuery` |
 | 5 | `CreatePostModal` の画像アップロード失敗、`AppLayout` のログアウト失敗が未処理の Promise 拒否になる | 該当テストは削除済み（未処理拒否でテスト全体が失敗するため） |
 | 6 | `ProfilePage` の投稿編集は非表示の `div` で、何も起こらない | — |
 | 7 | `HomePage` のタブで `border` と `borderBottom` を混在させ、React の警告が出る | — |

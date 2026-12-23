@@ -10,7 +10,6 @@ import com.raisetimeline.backend.post.dto.UpdatePostRequest;
 import com.raisetimeline.backend.support.ControllerTest;
 import com.raisetimeline.backend.support.TestAuth;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -180,7 +179,6 @@ class PostControllerTest {
     }
 
     @Test
-    @Disabled("既知の不具合: 型不一致が GlobalExceptionHandler の Exception 汎用ハンドラに捕まり 500 になる。400 を返すよう修正したら有効化する")
     @DisplayName("PUT /api/posts/{id}: ID が数値でなければ 400")
     void updateNonNumericId() throws Exception {
         mockMvc.perform(put("/api/posts/abc").header(HttpHeaders.AUTHORIZATION, auth())
