@@ -121,3 +121,17 @@ gh pr create --title "{type}: {変更内容の要約} #{Issue番号}" --body "..
 6. gh pr create             # PR を作成（Closes #番号 を含める）
 7. gh pr merge              # マージ
 ```
+
+---
+
+## テストの実行
+
+PR・main への push で GitHub Actions（`.github/workflows/test.yml`）が自動でテストを実行する。**PR を出す前に手元でも実行し、全て成功させること。**
+
+| 対象 | コマンド |
+|------|---------|
+| Backend | `cd backend && ./gradlew test`（H2 のみ使用。PostgreSQL・Docker は不要） |
+| Frontend | `cd frontend && npm test`（型チェックを含む確認は `npm run build`） |
+
+- テストは開発・本番の DB に接続しない（Backend は H2、Frontend は API をモック）。
+- ケース設計と見つかった不具合は `docs/testing/test-cases.md` を参照。
