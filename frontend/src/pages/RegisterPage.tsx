@@ -127,8 +127,9 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: 14 }}>
-            <label style={labelStyle}>ユーザーネーム</label>
+            <label htmlFor="register-username" style={labelStyle}>ユーザーネーム</label>
             <input
+              id="register-username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -144,8 +145,9 @@ export default function RegisterPage() {
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <label style={labelStyle}>表示名</label>
+            <label htmlFor="register-display-name" style={labelStyle}>表示名</label>
             <input
+              id="register-display-name"
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
@@ -160,8 +162,9 @@ export default function RegisterPage() {
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <label style={labelStyle}>メールアドレス</label>
+            <label htmlFor="register-email" style={labelStyle}>メールアドレス</label>
             <input
+              id="register-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -176,8 +179,9 @@ export default function RegisterPage() {
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <label style={labelStyle}>パスワード</label>
+            <label htmlFor="register-password" style={labelStyle}>パスワード</label>
             <input
+              id="register-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

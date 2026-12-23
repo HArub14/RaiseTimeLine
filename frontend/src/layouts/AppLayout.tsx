@@ -16,6 +16,8 @@ export default function AppLayout() {
     try {
       const refreshToken = localStorage.getItem('refresh_token')
       if (refreshToken) await apiAuth.logout(refreshToken)
+    } catch {
+      // サーバー側の失効に失敗しても、この端末ではログアウトを完了させる
     } finally {
       logout()
       navigate('/login', { replace: true })

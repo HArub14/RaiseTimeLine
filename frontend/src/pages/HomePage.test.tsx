@@ -164,3 +164,17 @@ describe('HomePage: 投稿の編集', () => {
     expect(screen.queryByText('投稿を編集')).not.toBeInTheDocument()
   })
 })
+
+describe('HomePage: 描画時の警告', () => {
+  it('タブを切り替えても React のスタイル警告（border と borderBottom の混在など）が出ない', async () => {
+    const user = userEvent.setup()
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderHome()
+
+    await screen.findByText('投稿がありません')
+    await user.click(screen.getByRole('button', { name: 'フォロー中' }))
+    await user.click(screen.getByRole('button', { name: '全体' }))
+
+    expect(errors).not.toHaveBeenCalled()
+  })
+})

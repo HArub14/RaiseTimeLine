@@ -93,6 +93,7 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: 14 }}>
             <label
+              htmlFor="login-email"
               style={{
                 display: 'block',
                 fontSize: 13,
@@ -104,6 +105,7 @@ export default function LoginPage() {
               メールアドレス
             </label>
             <input
+              id="login-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -121,6 +123,7 @@ export default function LoginPage() {
 
           <div style={{ marginBottom: 14 }}>
             <label
+              htmlFor="login-password"
               style={{
                 display: 'block',
                 fontSize: 13,
@@ -132,6 +135,7 @@ export default function LoginPage() {
               パスワード
             </label>
             <input
+              id="login-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

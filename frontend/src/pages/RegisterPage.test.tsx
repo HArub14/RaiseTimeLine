@@ -13,14 +13,12 @@ const authResponse = { accessToken: 'acc', refreshToken: 'ref', userId: 1, usern
 
 function renderPage() {
   const utils = renderWithProviders(<RegisterPage />)
-  const q = (selector: string) => utils.container.querySelector(selector) as HTMLInputElement
   return {
     ...utils,
-    username: q('input[placeholder="英数字・アンダースコアのみ"]'),
-    // 表示名: type=text の 2 つ目
-    displayName: utils.container.querySelectorAll('input[type="text"]')[1] as HTMLInputElement,
-    email: q('input[type="email"]'),
-    password: q('input[type="password"]'),
+    username: screen.getByLabelText('ユーザーネーム') as HTMLInputElement,
+    displayName: screen.getByLabelText('表示名') as HTMLInputElement,
+    email: screen.getByLabelText('メールアドレス') as HTMLInputElement,
+    password: screen.getByLabelText('パスワード') as HTMLInputElement,
   }
 }
 

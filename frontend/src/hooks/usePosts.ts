@@ -51,6 +51,8 @@ export function useUpdatePost() {
       apiPosts.updatePost(id, content),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['timeline'] })
+      // プロフィール画面の投稿一覧も更新する
+      queryClient.invalidateQueries({ queryKey: ['userPosts'] })
     },
   })
 }
@@ -61,6 +63,8 @@ export function useDeletePost() {
     mutationFn: (id: number) => apiPosts.deletePost(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['timeline'] })
+      // プロフィール画面の投稿一覧も更新する
+      queryClient.invalidateQueries({ queryKey: ['userPosts'] })
     },
   })
 }
