@@ -41,6 +41,10 @@ dependencies {
     implementation 'software.amazon.awssdk:s3:2.29.52'
     implementation 'software.amazon.awssdk:sts:2.29.52'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter-test:4.1.0'
+    // テストは開発用 PostgreSQL に触れず、インメモリ H2（PostgreSQL モード）で実行する
+    testRuntimeOnly 'com.h2database:h2'
     testImplementation 'org.springframework.security:spring-security-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
