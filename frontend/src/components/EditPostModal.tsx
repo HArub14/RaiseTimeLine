@@ -36,7 +36,7 @@ export default function EditPostModal({ post, onClose }: EditPostModalProps) {
   if (!post) return null
 
   const len = content.length
-  const disabled = len === 0 || len > MAX || updatePost.isPending
+  const disabled = content.trim().length === 0 || len > MAX || updatePost.isPending
   const counterColor = len > MAX ? 'var(--danger)' : len > WARN ? '#f4a62a' : 'var(--text-secondary)'
 
   function handleSubmit() {

@@ -88,6 +88,18 @@ describe('AppLayout', () => {
     expect(localStorage.getItem('auth_user')).toBeNull()
   })
 
+  it('サーバーへのログアウト要求が失敗しても、この端末ではログアウトして /login へ遷移する', async () => {
+    const user = userEvent.setup()
+    vi.mocked(apiAuth.logout).mockRejectedValue(new Error('network'))
+    renderLayout()
+
+    await user.click(screen.getByRole('button', { name: /ログアウト/ }))
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/login'))
+    expect(localStorage.getItem('auth_user')).toBeNull()
+    expect(localStorage.getItem('access_token')).toBeNull()
+  })
+
   it('ログアウト処理中は「ログアウト中...」を表示してボタンを無効にする', async () => {
     const user = userEvent.setup()
     vi.mocked(apiAuth.logout).mockReturnValue(new Promise(() => {}))
