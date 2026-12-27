@@ -285,6 +285,7 @@ RaiseTimeLine/
 | [docs/operations/ログ設計書.md](docs/operations/ログ設計書.md) | 構造化ログの形式・項目・イベント・出力禁止情報 |
 | [docs/operations/監視運用設計書.md](docs/operations/監視運用設計書.md) | SLO・監視項目・アラート・定期作業 |
 | [docs/operations/障害対応手順書.md](docs/operations/障害対応手順書.md) | 重要度・対応の流れ・症状別の手順・振り返り |
+| [docs/operations/Datadog導入手順.md](docs/operations/Datadog導入手順.md) | Datadog を有効にする手順（未導入） |
 
 ---
 

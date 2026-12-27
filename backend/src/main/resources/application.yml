@@ -1,4 +1,6 @@
 spring:
+  application:
+    name: raisetimeline-backend
   datasource:
     url: jdbc:postgresql://localhost:5432/raisetimeline
     username: postgres
@@ -33,6 +35,31 @@ springdoc:
   override-with-generic-response: false
   default-produces-media-type: application/json
   writer-with-order-by-keys: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+  metrics:
+    tags:
+      service: ${spring.application.name}
+      env: ${APP_ENV:local}
+      version: ${APP_VERSION:unknown}
+  # Datadog 連携は既定で無効。有効化手順は docs/operations/Datadog導入手順.md
+  datadog:
+    metrics:
+      export:
+        enabled: ${DATADOG_ENABLED:false}
+        api-key: ${DD_API_KEY:}
+        uri: ${DATADOG_API_URI:https://api.datadoghq.com}
 
 server:
   port: 8080

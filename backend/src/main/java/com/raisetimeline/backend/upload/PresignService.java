@@ -1,5 +1,6 @@
 package com.raisetimeline.backend.upload;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.regions.Region;
@@ -11,6 +12,7 @@ import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignReques
 import java.time.Duration;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class PresignService {
 
@@ -42,6 +44,9 @@ public class PresignService {
             );
 
             String imageUrl = "https://" + bucket + ".s3." + region + ".amazonaws.com/" + key;
+            // 署名付き URL は署名を含むため出力しない。利用者が指定したファイル名・contentType も出さない
+            log.atInfo().addKeyValue("event", "upload.presign.succeeded")
+                    .addKeyValue("folder", folder).log("presigned url issued");
             return new PresignResult(presigned.url().toString(), imageUrl);
         }
     }

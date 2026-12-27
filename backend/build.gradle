@@ -36,6 +36,11 @@ dependencies {
     implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
     compileOnly 'org.projectlombok:lombok'
     runtimeOnly 'org.postgresql:postgresql'
+    // 構造化ログ（prod プロファイルで JSON 出力）
+    implementation 'net.logstash.logback:logstash-logback-encoder:9.0'
+    // ヘルスチェックと、将来の Datadog 連携（既定では送信しない）
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-datadog'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
     annotationProcessor 'org.projectlombok:lombok'
