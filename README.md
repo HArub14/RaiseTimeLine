@@ -251,6 +251,7 @@ RaiseTimeLine/
 │   ├── 画面設計.md
 │   ├── 技術スタック.md
 │   ├── インフラ構成.md
+│   ├── operations/           # ログ・監視・障害対応の設計書
 │   └── 機能定義書/
 │       ├── F01_ユーザー登録認証.md
 │       ├── F02_タイムライン.md
@@ -281,6 +282,9 @@ RaiseTimeLine/
 | [docs/データベース設計.md](docs/データベース設計.md) | ER 図・6 テーブル定義・インデックス設計 |
 | [docs/技術スタック.md](docs/技術スタック.md) | 使用技術・バージョン・選定理由 |
 | [docs/インフラ構成.md](docs/インフラ構成.md) | AWS インフラ構成図・VPC 設計・SG・S3 バケット設計 |
+| [docs/operations/ログ設計書.md](docs/operations/ログ設計書.md) | 構造化ログの形式・項目・イベント・出力禁止情報 |
+| [docs/operations/監視運用設計書.md](docs/operations/監視運用設計書.md) | SLO・監視項目・アラート・定期作業 |
+| [docs/operations/障害対応手順書.md](docs/operations/障害対応手順書.md) | 重要度・対応の流れ・症状別の手順・振り返り |
 
 ---
 
